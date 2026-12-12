@@ -26,7 +26,7 @@ Command Console made in Unity
 | ⬜ | Minecraft-like targeting | `@s` (executor), `@p` (nearest player), `@r` (random player), `@a` (all players), `@e` (all entities). Entities are defined explicitly so objects aren't moved by accident (for example, children in a hierarchy) | 12 % |  |  |
 | ⬜ | Relative coordinates | Coordinates relative to the executor with `~`: `tp @s ~ ~1 ~` moves the player up 1 unit on Y | 5 % |  |  |
 | ✅ | Help | `help` lists the commands and `help <command>` shows the description and syntax | 5 % | [`1b49870`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/1b49870) | 2026-12-12 |
-| ⬜ | Command history | `↑` and `↓` cycle through previous commands | 5 % |  |  |
+| ✅ | Command history | `↑` and `↓` cycle through previous commands | 5 % | [`cdc389b`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/cdc389b) | 2026-12-12 |
 | ⬜ | Autocomplete | `Tab` completes the command name and, if pressed again, cycles through the matches | 5 % |  |  |
 | ⬜ | Target filtering | Filters by Unity tag and GameObject name: `[tag=Enemy]`, `[name=Zombie]` | 8 % |  |  |
 
