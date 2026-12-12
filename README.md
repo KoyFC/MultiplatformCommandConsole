@@ -29,3 +29,12 @@ Command Console made in Unity
 | ⬜ | Command history | `↑` and `↓` cycle through previous commands | 5 % |
 | ⬜ | Autocomplete | `Tab` completes the command name and, if pressed again, cycles through the matches | 5 % |
 | ⬜ | Target filtering | Filters by Unity tag and GameObject name: `[tag=Enemy]`, `[name=Zombie]` | 8 % |
+
+## Packaging
+
+For now all of Kommand lives in `Assets/_Project`. Before exporting it as a `.unitypackage` or UPM package:
+
+- Move the Kommand scripts out of `Assets/_Project/Scripts/Kommand` into their own folder (`Assets/Kommand/Runtime` and `Assets/Kommand/Editor`).
+- Add the `Kommand.Runtime` and `Kommand.Editor` assembly definitions.
+- Change the default registry path (`DEFAULT_REGISTRY_PATH` in `KommandAssetPostprocessor`) so the registry is created outside `_Project`, in the user's `Assets` folder (UPM packages are read-only).
+- Keep the game's example commands (`Echo`) out of the package.
