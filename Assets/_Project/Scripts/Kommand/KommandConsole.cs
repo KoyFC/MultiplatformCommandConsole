@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -6,6 +7,12 @@ public sealed class KommandConsole : MonoBehaviour
 {
     [SerializeField] private GameObject m_Panel;
     [SerializeField] private TMP_InputField m_InputField;
+    [SerializeField] private GameObject m_Executor;
+
+    // TODO: Replace with the registry once it finds the definitions automatically
+    [SerializeField] private List<KommandDefinitionSO> m_Definitions = new List<KommandDefinitionSO>();
+
+    private KommandExecutor m_KommandExecutor;
 
     public bool IsOpen => m_Panel.activeSelf;
 
@@ -13,6 +20,7 @@ public sealed class KommandConsole : MonoBehaviour
 
     private void Awake()
     {
+        m_KommandExecutor = new KommandExecutor(m_Definitions);
         SetOpen(false);
     }
 
@@ -26,10 +34,13 @@ public sealed class KommandConsole : MonoBehaviour
         m_InputField.onSubmit.RemoveListener(OnSubmit);
     }
 
-    // Placeholder until commands are executed
     private void OnSubmit(string input)
     {
+        // TODO: Write the input and output in the console UI instead of the Unity console
         Debug.Log($"> {input}");
+        m_KommandExecutor.Execute(input, m_Executor, Debug.Log, Debug.LogWarning);
+
+        // TODO: Keep the console open once it shows the output
         SetOpen(false);
     }
 
