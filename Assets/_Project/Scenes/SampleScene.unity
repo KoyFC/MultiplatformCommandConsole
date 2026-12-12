@@ -1192,8 +1192,7 @@ MonoBehaviour:
   m_Panel: {fileID: 2097508666}
   m_InputField: {fileID: 92296952}
   m_Executor: {fileID: 0}
-  m_Definitions:
-  - {fileID: 11400000, guid: 6c8475725ac0cc717ba30bf066ed1d37, type: 2}
+  m_Registry: {fileID: 11400000, guid: 81f959b90e43503f389ccd1f1c0269df, type: 2}
 --- !u!114 &1663929499
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -8,9 +7,7 @@ public sealed class KommandConsole : MonoBehaviour
     [SerializeField] private GameObject m_Panel;
     [SerializeField] private TMP_InputField m_InputField;
     [SerializeField] private GameObject m_Executor;
-
-    // TODO: Replace with the registry once it finds the definitions automatically
-    [SerializeField] private List<KommandDefinitionSO> m_Definitions = new List<KommandDefinitionSO>();
+    [SerializeField] private KommandRegistrySO m_Registry;
 
     private KommandExecutor m_KommandExecutor;
 
@@ -20,7 +17,7 @@ public sealed class KommandConsole : MonoBehaviour
 
     private void Awake()
     {
-        m_KommandExecutor = new KommandExecutor(m_Definitions);
+        m_KommandExecutor = new KommandExecutor(m_Registry.Definitions);
         SetOpen(false);
     }
 
