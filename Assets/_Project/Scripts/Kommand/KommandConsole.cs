@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public sealed class KommandConsole : MonoBehaviour, IKommandOutput
@@ -20,6 +21,11 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     private readonly Queue<string> m_Lines = new Queue<string>();
     private KommandExecutor m_KommandExecutor;
     private bool m_ScrollToBottomPending;
+
+    // Input field state at the end of the last frame
+    private string m_LastText = string.Empty;
+    private int m_LastCaret;
+    private bool m_LastHadSelection;
 
     public bool IsOpen => m_Panel.activeSelf;
 
@@ -52,10 +58,43 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         m_InputField.MoveTextEnd(false);
     }
 
-    // Waits until the end of the frame so the content already has the height of the new lines
     private void LateUpdate()
     {
-        if (!m_ScrollToBottomPending || m_OutputScrollRect == null || !IsOpen) return;
+        if (!IsOpen) return;
+
+        DeleteWordOnCtrlBackspace();
+        ScrollToBottomIfPending();
+    }
+
+    // TMP only deletes one character per backspace (also when the key repeats), so each one is redone from the last frame's text
+    private void DeleteWordOnCtrlBackspace()
+    {
+        Keyboard keyboard = Keyboard.current;
+        bool deletedWithCtrl = keyboard != null && keyboard.ctrlKey.isPressed && keyboard.backspaceKey.isPressed && m_InputField.text.Length < m_LastText.Length;
+
+        if (deletedWithCtrl && !m_LastHadSelection)
+        {
+            int wordStart = m_LastCaret;
+
+            while (wordStart > 0 && m_LastText[wordStart - 1] == ' ')
+                wordStart--;
+
+            while (wordStart > 0 && m_LastText[wordStart - 1] != ' ')
+                wordStart--;
+
+            m_InputField.text = m_LastText.Remove(wordStart, m_LastCaret - wordStart);
+            m_InputField.stringPosition = wordStart;
+        }
+
+        m_LastText = m_InputField.text;
+        m_LastCaret = m_InputField.stringPosition;
+        m_LastHadSelection = m_InputField.selectionStringAnchorPosition != m_InputField.selectionStringFocusPosition;
+    }
+
+    // Waits until the end of the frame so the content already has the height of the new lines
+    private void ScrollToBottomIfPending()
+    {
+        if (!m_ScrollToBottomPending || m_OutputScrollRect == null) return;
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(m_OutputScrollRect.content);
         m_OutputScrollRect.StopMovement();
