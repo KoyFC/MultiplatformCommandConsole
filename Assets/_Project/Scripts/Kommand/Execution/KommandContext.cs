@@ -43,7 +43,7 @@ public sealed class KommandContext
     }
 
     /// <summary>
-    /// Returns a required argument. Throws if the name is wrong, the argument is missing or the type doesn't match.
+    /// Returns a required argument, or an optional one with a default value. Throws if the name is wrong, the argument is missing or the type doesn't match.
     /// </summary>
     public T Get<T>(string parameterName)
     {
@@ -54,7 +54,7 @@ public sealed class KommandContext
         }
 
         if (!m_Arguments.TryGetValue(parameterName, out object value))
-            throw new KommandException($"Argument '{parameterName}' was not provided. Use TryGet for optional parameters.");
+            throw new KommandException($"Argument '{parameterName}' was not provided. Use TryGet for optional parameters without a default value.");
 
         if (value is not T typedValue)
             throw new KommandException($"Argument '{parameterName}' is {value.GetType().Name}, not {typeof(T).Name}.");
