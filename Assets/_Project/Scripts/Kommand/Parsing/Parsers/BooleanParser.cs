@@ -1,0 +1,26 @@
+using System.Collections.Generic;
+
+public sealed class BooleanParser : IArgumentParser
+{
+    public bool TryParse(Queue<string> tokens, KommandContext context, out object value, out string errorMessage)
+    {
+        string token = tokens.Dequeue();
+        value = null;
+        errorMessage = null;
+
+        switch (token.ToLowerInvariant())
+        {
+            case "true":
+            case "1":
+                value = true;
+                return true;
+            case "false":
+            case "0":
+                value = false;
+                return true;
+            default:
+                errorMessage = $"'{token}' is not a valid Boolean";
+                return false;
+        }
+    }
+}
