@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,6 +9,7 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
 {
     [SerializeField] private GameObject m_Panel;
     [SerializeField] private TMP_InputField m_InputField;
+    [Tooltip("Runs the commands, for @s and ~. If empty, the first KommandEntity marked as player")]
     [SerializeField] private GameObject m_Executor;
     [SerializeField] private KommandRegistrySO m_Registry;
 
@@ -122,12 +124,20 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         if (string.IsNullOrWhiteSpace(input)) return;
 
         WriteLine($"> {input}");
-        m_KommandExecutor.Execute(input, m_Executor, this);
+        m_KommandExecutor.Execute(input, GetExecutor(), this);
     }
 
     public bool TryGetDefinition(string name, out KommandDefinitionSO definition)
     {
         return m_KommandExecutor.TryGetDefinition(name, out definition);
+    }
+
+    private GameObject GetExecutor()
+    {
+        if (m_Executor != null) return m_Executor;
+
+        KommandEntity player = KommandEntityRegistry.Players.FirstOrDefault();
+        return player != null ? player.gameObject : null;
     }
 
     private void ReplaceInput(string text)

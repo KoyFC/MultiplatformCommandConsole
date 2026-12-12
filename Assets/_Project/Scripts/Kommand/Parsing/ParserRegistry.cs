@@ -9,6 +9,7 @@ public static class ParserRegistry
         { KommandParameterType.Boolean, new BooleanParser() },
         { KommandParameterType.Word, new WordParser() },
         { KommandParameterType.Text, new TextParser() },
+        { KommandParameterType.Target, new TargetParser() },
     };
 
     public static void Register(KommandParameterType parameterType, IArgumentParser parser)
