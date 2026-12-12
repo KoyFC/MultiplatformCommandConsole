@@ -30,6 +30,9 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     public bool InputHasSelection => m_InputField.selectionStringAnchorPosition != m_InputField.selectionStringFocusPosition;
     public IEnumerable<KommandDefinitionSO> Definitions => m_KommandExecutor.Definitions;
 
+    // Up and Down move through the autocomplete matches while they are shown, instead of the history
+    public bool IsShowingMatches => m_Autocomplete != null && m_Autocomplete.IsShowingMatches;
+
     public event Action<string> OnInputSubmitted;
     public static event Action<bool> OnOpenChanged;
 
@@ -102,6 +105,14 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
 
     private void OnSubmit(string input)
     {
+        // Enter picks the selected autocomplete match instead of running the command
+        if (IsShowingMatches)
+        {
+            m_Autocomplete.AcceptSelectedMatch();
+            m_InputField.ActivateInputField();
+            return;
+        }
+
         // Cleared first so a second submit in the same frame sees an empty field
         m_InputField.text = string.Empty;
         m_InputField.ActivateInputField();

@@ -31,7 +31,7 @@ public sealed class KommandHistory : KommandConsoleModule
     private void LateUpdate()
     {
         Keyboard keyboard = Keyboard.current;
-        if (!Console.IsOpen || keyboard == null) return;
+        if (!Console.IsOpen || Console.IsShowingMatches || keyboard == null) return;
         if (!keyboard.upArrowKey.isPressed && !keyboard.downArrowKey.isPressed) return;
 
         int step = 0;
