@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KommandRegistrySO
   m_Definitions:
   - {fileID: 11400000, guid: 6c8475725ac0cc717ba30bf066ed1d37, type: 2}
+  - {fileID: 11400000, guid: f014229800f7174ef95425350c22165e, type: 2}
