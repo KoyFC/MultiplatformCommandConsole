@@ -22,11 +22,13 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     private bool m_ScrollToBottomPending;
     private KommandHistory m_History;
     private KommandWordDeletion m_WordDeletion;
+    private KommandAutocomplete m_Autocomplete;
 
     public bool IsOpen => m_Panel.activeSelf;
     public string InputText => m_InputField.text;
     public int InputCaret => m_InputField.stringPosition;
     public bool InputHasSelection => m_InputField.selectionStringAnchorPosition != m_InputField.selectionStringFocusPosition;
+    public IEnumerable<KommandDefinitionSO> Definitions => m_KommandExecutor.Definitions;
 
     public event Action<string> OnInputSubmitted;
     public static event Action<bool> OnOpenChanged;
@@ -36,7 +38,9 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         m_KommandExecutor = new KommandExecutor(m_Registry.Definitions);
         m_History = GetComponent<KommandHistory>();
         m_WordDeletion = GetComponent<KommandWordDeletion>();
+        m_Autocomplete = GetComponent<KommandAutocomplete>();
         m_InputField.onFocusSelectAll = false;
+        m_InputField.richText = false; // Shows what the player types, tags included
         RefreshOutput();
         SetOpen(false);
     }
@@ -46,10 +50,13 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         m_InputField.onSubmit.AddListener(OnSubmit);
 
         if (m_History != null)
-            m_History.OnInputRecalled += ShowRecalledInput;
+            m_History.OnInputRecalled += ReplaceInput;
 
         if (m_WordDeletion != null)
             m_WordDeletion.OnWordDeleted += ApplyWordDeletion;
+
+        if (m_Autocomplete != null)
+            m_Autocomplete.OnInputCompleted += ReplaceInput;
     }
 
     private void OnDisable()
@@ -57,10 +64,13 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         m_InputField.onSubmit.RemoveListener(OnSubmit);
 
         if (m_History != null)
-            m_History.OnInputRecalled -= ShowRecalledInput;
+            m_History.OnInputRecalled -= ReplaceInput;
 
         if (m_WordDeletion != null)
             m_WordDeletion.OnWordDeleted -= ApplyWordDeletion;
+
+        if (m_Autocomplete != null)
+            m_Autocomplete.OnInputCompleted -= ReplaceInput;
     }
 
     // Clicking outside the input field deselects it, so it gets the focus back while the console is open
@@ -104,7 +114,12 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         m_KommandExecutor.Execute(input, m_Executor, this);
     }
 
-    private void ShowRecalledInput(string text)
+    public bool TryGetDefinition(string name, out KommandDefinitionSO definition)
+    {
+        return m_KommandExecutor.TryGetDefinition(name, out definition);
+    }
+
+    private void ReplaceInput(string text)
     {
         m_InputField.text = text;
         m_InputField.MoveTextEnd(false);
@@ -134,12 +149,12 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
 
     public void WriteLine(string message)
     {
-        AddLine(Escape(message));
+        AddLine(KommandRichText.Escape(message));
     }
 
     public void WriteError(string message)
     {
-        AddLine($"<color=#{ColorUtility.ToHtmlStringRGB(m_ErrorColor)}>{Escape(message)}</color>");
+        AddLine($"<color=#{ColorUtility.ToHtmlStringRGB(m_ErrorColor)}>{KommandRichText.Escape(message)}</color>");
     }
 
     public void Clear()
@@ -163,11 +178,5 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     {
         if (m_OutputText != null)
             m_OutputText.text = string.Join("\n", m_Lines);
-    }
-
-    // Shows tags typed by the player as plain text, so "echo <b>" can't break the following lines
-    private static string Escape(string message)
-    {
-        return $"<noparse>{message?.Replace("</noparse>", "</noparse​>")}</noparse>";
     }
 }

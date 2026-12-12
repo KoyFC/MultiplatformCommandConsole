@@ -15,4 +15,10 @@ public struct KommandParameter
     public bool IsOptional => m_IsOptional;
     public string DefaultValue => m_DefaultValue;
     public string Description => m_Description;
+
+    // <name> if required, [name] if optional
+    public string GetUsage()
+    {
+        return m_IsOptional ? $"[{m_Name}]" : $"<{m_Name}>";
+    }
 }

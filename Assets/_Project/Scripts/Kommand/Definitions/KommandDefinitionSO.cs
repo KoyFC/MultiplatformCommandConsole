@@ -30,7 +30,7 @@ public sealed class KommandDefinitionSO : ScriptableObject
         StringBuilder usage = new StringBuilder(m_PrimaryName);
 
         foreach (KommandParameter parameter in m_Parameters)
-            usage.Append(parameter.IsOptional ? $" [{parameter.Name}]" : $" <{parameter.Name}>");
+            usage.Append(' ').Append(parameter.GetUsage());
 
         return usage.ToString();
     }
