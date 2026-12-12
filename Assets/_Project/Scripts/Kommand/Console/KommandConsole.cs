@@ -15,7 +15,7 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     [SerializeField] private TMP_Text m_OutputText;
     [SerializeField] private ScrollRect m_OutputScrollRect;
     [SerializeField, Min(1)] private int m_MaxLines = 200;
-    [SerializeField] private Color m_ErrorColor = new Color(1f, 0.35f, 0.35f);
+    [SerializeField] private Color m_ErrorColor = Color.tomato;
 
     private readonly Queue<string> m_Lines = new Queue<string>();
     private KommandExecutor m_KommandExecutor;
