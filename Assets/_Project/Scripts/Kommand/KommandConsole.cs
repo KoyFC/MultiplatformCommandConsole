@@ -19,6 +19,7 @@ public sealed class KommandConsole : MonoBehaviour
 
     private readonly Queue<string> m_Lines = new Queue<string>();
     private KommandExecutor m_KommandExecutor;
+    private bool m_ScrollToBottomPending;
 
     public bool IsOpen => m_Panel.activeSelf;
 
@@ -27,6 +28,7 @@ public sealed class KommandConsole : MonoBehaviour
     private void Awake()
     {
         m_KommandExecutor = new KommandExecutor(m_Registry.Definitions);
+        m_InputField.onFocusSelectAll = false;
         RefreshOutput();
         SetOpen(false);
     }
@@ -39,6 +41,25 @@ public sealed class KommandConsole : MonoBehaviour
     private void OnDisable()
     {
         m_InputField.onSubmit.RemoveListener(OnSubmit);
+    }
+
+    // Clicking outside the input field deselects it, so it gets the focus back while the console is open
+    private void Update()
+    {
+        if (!IsOpen || m_InputField.isFocused) return;
+
+        m_InputField.ActivateInputField();
+        m_InputField.MoveTextEnd(false);
+    }
+
+    // Waits until the end of the frame so the content already has the height of the new lines
+    private void LateUpdate()
+    {
+        if (!m_ScrollToBottomPending || m_OutputScrollRect == null || !IsOpen) return;
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(m_OutputScrollRect.content);
+        m_OutputScrollRect.verticalNormalizedPosition = 0f;
+        m_ScrollToBottomPending = false;
     }
 
     private void OnSubmit(string input)
@@ -61,7 +82,7 @@ public sealed class KommandConsole : MonoBehaviour
         {
             m_InputField.text = string.Empty;
             m_InputField.ActivateInputField();
-            ScrollToBottom();
+            m_ScrollToBottomPending = true;
         }
         else
             m_InputField.DeactivateInputField();
@@ -87,21 +108,13 @@ public sealed class KommandConsole : MonoBehaviour
             m_Lines.Dequeue();
 
         RefreshOutput();
-        ScrollToBottom();
+        m_ScrollToBottomPending = true;
     }
 
     private void RefreshOutput()
     {
         if (m_OutputText != null)
             m_OutputText.text = string.Join("\n", m_Lines);
-    }
-
-    private void ScrollToBottom()
-    {
-        if (m_OutputScrollRect == null || !m_Panel.activeInHierarchy) return;
-
-        Canvas.ForceUpdateCanvases();
-        m_OutputScrollRect.verticalNormalizedPosition = 0f;
     }
 
     // Shows tags typed by the player as plain text, so "echo <b>" can't break the following lines
