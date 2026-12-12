@@ -172,22 +172,25 @@ public sealed class KommandAutocomplete : KommandConsoleModule
         return char.IsWhiteSpace(input[input.Length - 1]) ? parameters : $" {parameters}";
     }
 
-    // The parameters after the arguments already typed. A Text parameter takes the rest of the input
-    private static string GetRemainingParameters(KommandDefinitionSO definition, int argumentCount)
+    // The parameters after the tokens already typed. A Text parameter takes the rest of the input,
+    // a Position takes three tokens and is not suggested again while its coordinates are being typed
+    private static string GetRemainingParameters(KommandDefinitionSO definition, int tokenCount)
     {
         List<string> remaining = new List<string>();
+        int tokensLeft = tokenCount;
 
-        for (int index = 0; index < definition.Parameters.Count; index++)
+        foreach (KommandParameter parameter in definition.Parameters)
         {
-            KommandParameter parameter = definition.Parameters[index];
-
-            if (index < argumentCount)
+            if (tokensLeft == 0)
             {
-                if (parameter.Type == KommandParameterType.Text) break;
+                remaining.Add(parameter.GetUsage());
                 continue;
             }
 
-            remaining.Add(parameter.GetUsage());
+            if (parameter.Type == KommandParameterType.Text) break;
+
+            int parameterTokens = parameter.Type == KommandParameterType.Position ? PositionParser.COORDINATE_COUNT : 1;
+            tokensLeft = Mathf.Max(0, tokensLeft - parameterTokens);
         }
 
         return string.Join(" ", remaining);

@@ -82,6 +82,19 @@ public sealed class KommandContext
         return m_KommandExecutor.TryGetDefinition(name, out definition);
     }
 
+    /// <summary>
+    /// Resolves a position relative to the executor. Writes an error and returns false if it uses ~ and there is no executor.
+    /// </summary>
+    public bool TryResolvePosition(KommandPosition position, out Vector3 result)
+    {
+        result = position.Resolve(Executor != null ? Executor.transform.position : Vector3.zero);
+
+        if (!position.IsRelative || Executor != null) return true;
+
+        Error("Relative coordinates need an executor.");
+        return false;
+    }
+
     public bool Has(string parameterName)
     {
         return m_Arguments.ContainsKey(parameterName);
