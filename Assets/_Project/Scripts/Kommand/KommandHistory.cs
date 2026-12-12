@@ -3,33 +3,27 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Optional: remove it to turn the command history off
-[RequireComponent(typeof(KommandConsole))]
-public sealed class KommandHistory : MonoBehaviour
+public sealed class KommandHistory : KommandConsoleModule
 {
     [SerializeField, Min(1)] private int m_MaxEntries = 100;
 
     private readonly List<string> m_Entries = new List<string>();
-    private KommandConsole m_KommandConsole;
     private int m_BrowseIndex;
     private string m_UnsubmittedInput = string.Empty;
 
     public event Action<string> OnInputRecalled;
 
-    private void Awake()
-    {
-        m_KommandConsole = GetComponent<KommandConsole>();
-    }
+    public override string OptionalNote => "Remove or disable it to turn the command history off.";
 
     private void OnEnable()
     {
-        m_KommandConsole.OnInputSubmitted += AddToHistory;
+        Console.OnInputSubmitted += AddToHistory;
         KommandConsole.OnOpenChanged += OnConsoleOpenChanged;
     }
 
     private void OnDisable()
     {
-        m_KommandConsole.OnInputSubmitted -= AddToHistory;
+        Console.OnInputSubmitted -= AddToHistory;
         KommandConsole.OnOpenChanged -= OnConsoleOpenChanged;
     }
 
@@ -37,14 +31,14 @@ public sealed class KommandHistory : MonoBehaviour
     private void LateUpdate()
     {
         Keyboard keyboard = Keyboard.current;
-        if (!m_KommandConsole.IsOpen || keyboard == null) return;
+        if (!Console.IsOpen || keyboard == null) return;
         if (!keyboard.upArrowKey.isPressed && !keyboard.downArrowKey.isPressed) return;
 
         int step = 0;
         if (keyboard.upArrowKey.wasPressedThisFrame) step = -1;
         else if (keyboard.downArrowKey.wasPressedThisFrame) step = 1;
 
-        OnInputRecalled?.Invoke(BrowseHistory(step, m_KommandConsole.InputText));
+        OnInputRecalled?.Invoke(BrowseHistory(step, Console.InputText));
     }
 
     private void AddToHistory(string input)

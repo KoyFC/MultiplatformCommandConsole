@@ -2,14 +2,10 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Optional: remove it to turn Ctrl+Backspace word deletion off
 // Runs after the other console scripts, so it records the text they leave at the end of the frame
 [DefaultExecutionOrder(100)]
-[RequireComponent(typeof(KommandConsole))]
-public sealed class KommandWordDeletion : MonoBehaviour
+public sealed class KommandWordDeletion : KommandConsoleModule
 {
-    private KommandConsole m_KommandConsole;
-
     // Input field state at the end of the last frame
     private string m_LastText = string.Empty;
     private int m_LastCaret;
@@ -17,18 +13,15 @@ public sealed class KommandWordDeletion : MonoBehaviour
 
     public event Action<string, int> OnWordDeleted;
 
-    private void Awake()
-    {
-        m_KommandConsole = GetComponent<KommandConsole>();
-    }
+    public override string OptionalNote => "Remove or disable it to turn Ctrl+Backspace word deletion off.";
 
     // TMP only deletes one character per backspace (also when the key repeats), so each one is redone from the last frame's text
     private void LateUpdate()
     {
-        if (!m_KommandConsole.IsOpen) return;
+        if (!Console.IsOpen) return;
 
         Keyboard keyboard = Keyboard.current;
-        bool deletedWithCtrl = keyboard != null && keyboard.ctrlKey.isPressed && keyboard.backspaceKey.isPressed && m_KommandConsole.InputText.Length < m_LastText.Length;
+        bool deletedWithCtrl = keyboard != null && keyboard.ctrlKey.isPressed && keyboard.backspaceKey.isPressed && Console.InputText.Length < m_LastText.Length;
 
         if (deletedWithCtrl && !m_LastHadSelection)
         {
@@ -43,8 +36,8 @@ public sealed class KommandWordDeletion : MonoBehaviour
             OnWordDeleted?.Invoke(m_LastText.Remove(wordStart, m_LastCaret - wordStart), wordStart);
         }
 
-        m_LastText = m_KommandConsole.InputText;
-        m_LastCaret = m_KommandConsole.InputCaret;
-        m_LastHadSelection = m_KommandConsole.InputHasSelection;
+        m_LastText = Console.InputText;
+        m_LastCaret = Console.InputCaret;
+        m_LastHadSelection = Console.InputHasSelection;
     }
 }
