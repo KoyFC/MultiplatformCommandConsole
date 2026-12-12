@@ -27,7 +27,7 @@ Command Console made in Unity
 | ⬜ | Relative coordinates | Coordinates relative to the executor with `~`: `tp @s ~ ~1 ~` moves the player up 1 unit on Y | 5 % |  |  |
 | ✅ | Help | `help` lists the commands and `help <command>` shows the description and syntax | 5 % | [`1b49870`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/1b49870) | 2026-12-12 |
 | ✅ | Command history | `↑` and `↓` cycle through previous commands | 5 % | [`cdc389b`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/cdc389b) | 2026-12-12 |
-| ⬜ | Autocomplete | `Tab` completes the command name and, if pressed again, cycles through the matches | 5 % |  |  |
+| ✅ | Autocomplete | `Tab` completes the command name and, if pressed again, cycles through the matches | 5 % | [`f010b3c`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/f010b3c) | 2026-12-12 |
 | ⬜ | Target filtering | Filters by Unity tag and GameObject name: `[tag=Enemy]`, `[name=Zombie]` | 8 % |  |  |
 
 ## Packaging
