@@ -24,6 +24,13 @@ public sealed class KommandExecutor
         LogHandlersWithoutDefinition(definitions);
     }
 
+    public IEnumerable<KommandDefinitionSO> Definitions => m_DefinitionsByName.Values.Distinct().OrderBy(definition => definition.PrimaryName);
+
+    public bool TryGetDefinition(string name, out KommandDefinitionSO definition)
+    {
+        return m_DefinitionsByName.TryGetValue(name.ToLowerInvariant(), out definition);
+    }
+
     public void Execute(string input, GameObject executor, IKommandOutput output)
     {
         if (!KommandTokenizer.TryTokenize(input, out Queue<string> tokens, out string syntaxError))
@@ -42,7 +49,7 @@ public sealed class KommandExecutor
             return;
         }
 
-        KommandContext context = new KommandContext(definition, invokedName, input, executor, output);
+        KommandContext context = new KommandContext(this, definition, invokedName, input, executor, output);
 
         if (!TryParseArguments(tokens, context, out string argumentError))
         {

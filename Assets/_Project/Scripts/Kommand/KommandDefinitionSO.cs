@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -11,7 +12,7 @@ public sealed class KommandDefinitionSO : ScriptableObject
     [SerializeField] private List<KommandParameter> m_Parameters = new List<KommandParameter>();
 
     public string PrimaryName => m_PrimaryName;
-    public IReadOnlyList<string> Aliases => m_Aliases;
+    public IEnumerable<string> Aliases => m_Aliases.Where(alias => !string.IsNullOrWhiteSpace(alias)); // Skips the empty entries left in the inspector
     public string Description => m_Description;
     public IReadOnlyList<KommandParameter> Parameters => m_Parameters;
 
@@ -19,7 +20,7 @@ public sealed class KommandDefinitionSO : ScriptableObject
     {
         yield return m_PrimaryName;
 
-        foreach (string alias in m_Aliases)
+        foreach (string alias in Aliases)
             yield return alias;
     }
 

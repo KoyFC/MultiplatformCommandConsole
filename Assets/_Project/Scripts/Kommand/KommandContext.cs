@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class KommandContext
 {
     private readonly Dictionary<string, object> m_Arguments = new Dictionary<string, object>();
+    private readonly KommandExecutor m_KommandExecutor;
     private readonly IKommandOutput m_Output;
 
     public KommandDefinitionSO Definition { get; }
@@ -13,8 +14,12 @@ public sealed class KommandContext
     public GameObject Executor { get; } // may be null
     public bool HasErrors { get; private set; }
 
-    public KommandContext(KommandDefinitionSO definition, string invokedName, string rawInput, GameObject executor, IKommandOutput output)
+    // Every command that can be executed, for commands like help
+    public IEnumerable<KommandDefinitionSO> Definitions => m_KommandExecutor.Definitions;
+
+    public KommandContext(KommandExecutor kommandExecutor, KommandDefinitionSO definition, string invokedName, string rawInput, GameObject executor, IKommandOutput output)
     {
+        m_KommandExecutor = kommandExecutor;
         Definition = definition;
         InvokedName = invokedName;
         RawInput = rawInput;
@@ -60,6 +65,11 @@ public sealed class KommandContext
 
         value = default;
         return false;
+    }
+
+    public bool TryGetDefinition(string name, out KommandDefinitionSO definition)
+    {
+        return m_KommandExecutor.TryGetDefinition(name, out definition);
     }
 
     public bool Has(string parameterName)
