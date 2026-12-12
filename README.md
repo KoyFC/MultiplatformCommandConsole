@@ -25,7 +25,7 @@ Command Console made in Unity
 | --- | --- | --- | --- | --- | --- |
 | ⬜ | Minecraft-like targeting | `@s` (executor), `@p` (nearest player), `@r` (random player), `@a` (all players), `@e` (all entities). Entities are defined explicitly so objects aren't moved by accident (for example, children in a hierarchy) | 12 % |  |  |
 | ⬜ | Relative coordinates | Coordinates relative to the executor with `~`: `tp @s ~ ~1 ~` moves the player up 1 unit on Y | 5 % |  |  |
-| ⬜ | Help | `help` lists the commands and `help <command>` shows the description and syntax | 5 % |  |  |
+| ✅ | Help | `help` lists the commands and `help <command>` shows the description and syntax | 5 % | [`1b49870`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/1b49870) | 2026-12-12 |
 | ⬜ | Command history | `↑` and `↓` cycle through previous commands | 5 % |  |  |
 | ⬜ | Autocomplete | `Tab` completes the command name and, if pressed again, cycles through the matches | 5 % |  |  |
 | ⬜ | Target filtering | Filters by Unity tag and GameObject name: `[tag=Enemy]`, `[name=Zombie]` | 8 % |  |  |
@@ -37,4 +37,4 @@ For now all of Kommand lives in `Assets/_Project`. Before exporting it as a `.un
 - Move the Kommand scripts out of `Assets/_Project/Scripts/Kommand` into their own folder (`Assets/Kommand/Runtime` and `Assets/Kommand/Editor`).
 - Add the `Kommand.Runtime` and `Kommand.Editor` assembly definitions.
 - Change the default registry path (`DEFAULT_REGISTRY_PATH` in `KommandAssetPostprocessor`) so the registry is created outside `_Project`, in the user's `Assets` folder (UPM packages are read-only).
-- Keep the game's example commands (`Echo`) out of the package.
+- Keep the game's example commands (`Echo`, `TimeScale`) out of the package, but include the built-in ones (`Kommand/Builtin`: `help`, `clear`).
