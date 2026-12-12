@@ -229,7 +229,8 @@ public sealed class KommandAutocomplete : KommandConsoleModule
 
         string word = input.Substring(m_WordStart);
 
-        if (m_Matches.Count > 0 && !IsCycling(input) && m_Matches[m_MatchIndex].Length > word.Length)
+        // An empty word keeps showing the parameters, while the list shows its options
+        if (word.Length > 0 && m_Matches.Count > 0 && !IsCycling(input) && m_Matches[m_MatchIndex].Length > word.Length)
             return m_Matches[m_MatchIndex].Substring(word.Length);
 
         if (!KommandTokenizer.TryTokenize(input, out Queue<string> tokens, out _) || tokens.Count == 0) return string.Empty;
@@ -277,10 +278,10 @@ public sealed class KommandAutocomplete : KommandConsoleModule
     }
 
     // One match is already shown by the grey suggestion, so the list only appears with two or more.
-    // An empty word matches everything, so the list waits for its first character or Tab
+    // Arguments show their options as soon as the space is typed, but an empty input waits for Tab
     private void ShowMatches(string input)
     {
-        IsShowingMatches = m_Matches.Count > 1 && input.Length > m_WordStart;
+        IsShowingMatches = m_Matches.Count > 1 && input.Length > 0;
         if (m_MatchesPanel == null || m_MatchesText == null) return;
 
         m_MatchesPanel.SetActive(IsShowingMatches);
