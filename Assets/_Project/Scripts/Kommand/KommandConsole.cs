@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public sealed class KommandConsole : MonoBehaviour
 {
@@ -9,6 +11,13 @@ public sealed class KommandConsole : MonoBehaviour
     [SerializeField] private GameObject m_Executor;
     [SerializeField] private KommandRegistrySO m_Registry;
 
+    [Header("Output")]
+    [SerializeField] private TMP_Text m_OutputText;
+    [SerializeField] private ScrollRect m_OutputScrollRect;
+    [SerializeField, Min(1)] private int m_MaxLines = 200;
+    [SerializeField] private Color m_ErrorColor = new Color(1f, 0.35f, 0.35f);
+
+    private readonly Queue<string> m_Lines = new Queue<string>();
     private KommandExecutor m_KommandExecutor;
 
     public bool IsOpen => m_Panel.activeSelf;
@@ -18,6 +27,7 @@ public sealed class KommandConsole : MonoBehaviour
     private void Awake()
     {
         m_KommandExecutor = new KommandExecutor(m_Registry.Definitions);
+        RefreshOutput();
         SetOpen(false);
     }
 
@@ -33,12 +43,14 @@ public sealed class KommandConsole : MonoBehaviour
 
     private void OnSubmit(string input)
     {
-        // TODO: Write the input and output in the console UI instead of the Unity console
-        Debug.Log($"> {input}");
-        m_KommandExecutor.Execute(input, m_Executor, Debug.Log, Debug.LogWarning);
+        // Cleared first so a second submit in the same frame sees an empty field
+        m_InputField.text = string.Empty;
+        m_InputField.ActivateInputField();
 
-        // TODO: Keep the console open once it shows the output
-        SetOpen(false);
+        if (string.IsNullOrWhiteSpace(input)) return;
+
+        WriteLine($"> {input}");
+        m_KommandExecutor.Execute(input, m_Executor, WriteLine, WriteError);
     }
 
     public void SetOpen(bool open)
@@ -49,10 +61,52 @@ public sealed class KommandConsole : MonoBehaviour
         {
             m_InputField.text = string.Empty;
             m_InputField.ActivateInputField();
+            ScrollToBottom();
         }
         else
             m_InputField.DeactivateInputField();
 
         OnOpenChanged?.Invoke(open);
+    }
+
+    public void WriteLine(string message)
+    {
+        AddLine(Escape(message));
+    }
+
+    public void WriteError(string message)
+    {
+        AddLine($"<color=#{ColorUtility.ToHtmlStringRGB(m_ErrorColor)}>{Escape(message)}</color>");
+    }
+
+    private void AddLine(string line)
+    {
+        m_Lines.Enqueue(line);
+
+        while (m_Lines.Count > m_MaxLines)
+            m_Lines.Dequeue();
+
+        RefreshOutput();
+        ScrollToBottom();
+    }
+
+    private void RefreshOutput()
+    {
+        if (m_OutputText != null)
+            m_OutputText.text = string.Join("\n", m_Lines);
+    }
+
+    private void ScrollToBottom()
+    {
+        if (m_OutputScrollRect == null || !m_Panel.activeInHierarchy) return;
+
+        Canvas.ForceUpdateCanvases();
+        m_OutputScrollRect.verticalNormalizedPosition = 0f;
+    }
+
+    // Shows tags typed by the player as plain text, so "echo <b>" can't break the following lines
+    private static string Escape(string message)
+    {
+        return $"<noparse>{message?.Replace("</noparse>", "</noparse​>")}</noparse>";
     }
 }
