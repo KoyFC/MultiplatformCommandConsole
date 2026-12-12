@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public sealed class KommandConsole : MonoBehaviour, IKommandOutput
@@ -21,19 +20,19 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     private readonly Queue<string> m_Lines = new Queue<string>();
     private KommandExecutor m_KommandExecutor;
     private bool m_ScrollToBottomPending;
-
-    // Input field state at the end of the last frame
-    private string m_LastText = string.Empty;
-    private int m_LastCaret;
-    private bool m_LastHadSelection;
+    private KommandWordDeletion m_WordDeletion;
 
     public bool IsOpen => m_Panel.activeSelf;
+    public string InputText => m_InputField.text;
+    public int InputCaret => m_InputField.stringPosition;
+    public bool InputHasSelection => m_InputField.selectionStringAnchorPosition != m_InputField.selectionStringFocusPosition;
 
     public static event Action<bool> OnOpenChanged;
 
     private void Awake()
     {
         m_KommandExecutor = new KommandExecutor(m_Registry.Definitions);
+        m_WordDeletion = GetComponent<KommandWordDeletion>();
         m_InputField.onFocusSelectAll = false;
         RefreshOutput();
         SetOpen(false);
@@ -42,11 +41,17 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     private void OnEnable()
     {
         m_InputField.onSubmit.AddListener(OnSubmit);
+
+        if (m_WordDeletion != null)
+            m_WordDeletion.OnWordDeleted += ApplyWordDeletion;
     }
 
     private void OnDisable()
     {
         m_InputField.onSubmit.RemoveListener(OnSubmit);
+
+        if (m_WordDeletion != null)
+            m_WordDeletion.OnWordDeleted -= ApplyWordDeletion;
     }
 
     // Clicking outside the input field deselects it, so it gets the focus back while the console is open
@@ -62,33 +67,7 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     {
         if (!IsOpen) return;
 
-        DeleteWordOnCtrlBackspace();
         ScrollToBottomIfPending();
-    }
-
-    // TMP only deletes one character per backspace (also when the key repeats), so each one is redone from the last frame's text
-    private void DeleteWordOnCtrlBackspace()
-    {
-        Keyboard keyboard = Keyboard.current;
-        bool deletedWithCtrl = keyboard != null && keyboard.ctrlKey.isPressed && keyboard.backspaceKey.isPressed && m_InputField.text.Length < m_LastText.Length;
-
-        if (deletedWithCtrl && !m_LastHadSelection)
-        {
-            int wordStart = m_LastCaret;
-
-            while (wordStart > 0 && m_LastText[wordStart - 1] == ' ')
-                wordStart--;
-
-            while (wordStart > 0 && m_LastText[wordStart - 1] != ' ')
-                wordStart--;
-
-            m_InputField.text = m_LastText.Remove(wordStart, m_LastCaret - wordStart);
-            m_InputField.stringPosition = wordStart;
-        }
-
-        m_LastText = m_InputField.text;
-        m_LastCaret = m_InputField.stringPosition;
-        m_LastHadSelection = m_InputField.selectionStringAnchorPosition != m_InputField.selectionStringFocusPosition;
     }
 
     // Waits until the end of the frame so the content already has the height of the new lines
@@ -112,6 +91,12 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
 
         WriteLine($"> {input}");
         m_KommandExecutor.Execute(input, m_Executor, this);
+    }
+
+    private void ApplyWordDeletion(string text, int caret)
+    {
+        m_InputField.text = text;
+        m_InputField.stringPosition = caret;
     }
 
     public void SetOpen(bool open)
