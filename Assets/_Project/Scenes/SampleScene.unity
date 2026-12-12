@@ -1191,6 +1191,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KommandConsole
   m_Panel: {fileID: 2097508666}
   m_InputField: {fileID: 92296952}
+  m_Executor: {fileID: 0}
+  m_Definitions:
+  - {fileID: 11400000, guid: 6c8475725ac0cc717ba30bf066ed1d37, type: 2}
 --- !u!114 &1663929499
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1203,6 +1206,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a048549254cd0984c8ee88afbc75fe95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KommandConsoleInputController
+  m_OpenKey: 34
+  m_CloseKey: 60
 --- !u!1 &2097508666
 GameObject:
   m_ObjectHideFlags: 0
