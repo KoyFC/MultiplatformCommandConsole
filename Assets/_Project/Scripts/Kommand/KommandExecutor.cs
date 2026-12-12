@@ -10,10 +10,10 @@ public sealed class KommandExecutor
 
     public KommandExecutor(IReadOnlyList<KommandDefinitionSO> definitions)
     {
-        m_HandlersById = KommandLinker.LinkHandlers(out List<string> linkErrors);
+        m_HandlersById = KommandLinker.LinkHandlers(out List<KommandLinkError> linkErrors);
 
-        foreach (string linkError in linkErrors)
-            Debug.LogError(linkError);
+        foreach (KommandLinkError linkError in linkErrors)
+            KommandLog.HandlerError(linkError.Message, linkError.Method);
 
         foreach (KommandDefinitionSO definition in definitions)
         {
@@ -101,7 +101,7 @@ public sealed class KommandExecutor
         foreach (KeyValuePair<string, Action<KommandContext>> handler in m_HandlersById)
         {
             if (!definedIds.Contains(handler.Key))
-                Debug.LogError($"[Kommand(\"{handler.Key}\")] on {handler.Value.Method.DeclaringType.Name}.{handler.Value.Method.Name} has no Kommand definition.");
+                KommandLog.HandlerError($"[Kommand(\"{handler.Key}\")] on {handler.Value.Method.DeclaringType.Name}.{handler.Value.Method.Name} has no Kommand definition.", handler.Value.Method);
         }
     }
     #endregion

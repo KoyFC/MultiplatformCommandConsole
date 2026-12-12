@@ -9,10 +9,10 @@ public static class KommandLinker
     private const BindingFlags METHOD_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly;
 
     // Invalid or duplicated handlers are skipped and reported in errors
-    public static Dictionary<string, Action<KommandContext>> LinkHandlers(out List<string> errors)
+    public static Dictionary<string, Action<KommandContext>> LinkHandlers(out List<KommandLinkError> errors)
     {
         Dictionary<string, Action<KommandContext>> handlers = new Dictionary<string, Action<KommandContext>>();
-        errors = new List<string>();
+        errors = new List<KommandLinkError>();
 
         foreach (MethodInfo method in GetKommandMethods())
         {
@@ -21,13 +21,13 @@ public static class KommandLinker
 
             if (!HasValidSignature(method))
             {
-                errors.Add($"{methodName} must be 'static void (KommandContext)'.");
+                errors.Add(new KommandLinkError($"{methodName} must be 'static void (KommandContext)'.", method));
                 continue;
             }
 
             if (handlers.TryGetValue(commandId, out Action<KommandContext> existingHandler))
             {
-                errors.Add($"[Kommand(\"{commandId}\")] is defined on {GetMethodName(existingHandler.Method)} and {methodName}.");
+                errors.Add(new KommandLinkError($"[Kommand(\"{commandId}\")] is defined on {GetMethodName(existingHandler.Method)} and {methodName}.", method));
                 continue;
             }
 
