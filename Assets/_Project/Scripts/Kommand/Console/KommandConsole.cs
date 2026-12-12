@@ -132,6 +132,11 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         return m_KommandExecutor.TryGetDefinition(name, out definition);
     }
 
+    public IEnumerable<string> GetSuggestions(KommandParameterType parameterType)
+    {
+        return m_KommandExecutor.GetSuggestions(parameterType);
+    }
+
     private GameObject GetExecutor()
     {
         if (m_Executor != null) return m_Executor;

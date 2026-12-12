@@ -31,6 +31,14 @@ public sealed class KommandExecutor
         return m_DefinitionsByName.TryGetValue(name.ToLowerInvariant(), out definition);
     }
 
+    // The values autocomplete offers for a parameter type, if its parser has any
+    public IEnumerable<string> GetSuggestions(KommandParameterType parameterType)
+    {
+        return ParserRegistry.GetParser(parameterType) is IArgumentSuggester suggester
+            ? suggester.GetSuggestions(this)
+            : Enumerable.Empty<string>();
+    }
+
     public void Execute(string input, GameObject executor, IKommandOutput output)
     {
         if (!KommandTokenizer.TryTokenize(input, out Queue<string> tokens, out string syntaxError))

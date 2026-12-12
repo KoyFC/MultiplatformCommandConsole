@@ -3,8 +3,10 @@ using System.Linq;
 using UnityEngine;
 
 // @s (executor), @p (nearest player), @r (random player), @a (all players), @e (all entities) or an entity name
-public sealed class TargetParser : IArgumentParser
+public sealed class TargetParser : IArgumentParser, IArgumentSuggester
 {
+    private static readonly string[] SELECTORS = { "@a", "@e", "@p", "@r", "@s" };
+
     public bool TryParse(Queue<string> tokens, KommandContext context, out object value, out string errorMessage)
     {
         string token = tokens.Dequeue();
@@ -63,5 +65,12 @@ public sealed class TargetParser : IArgumentParser
             errorMessage = $"No targets matched '{token}'";
 
         return targets.Count > 0;
+    }
+
+    // The selectors, then the entity names
+    public IEnumerable<string> GetSuggestions(KommandExecutor kommandExecutor)
+    {
+        IEnumerable<string> names = KommandEntityRegistry.Entities.Select(entity => entity.name).Distinct().OrderBy(name => name);
+        return SELECTORS.Concat(names);
     }
 }

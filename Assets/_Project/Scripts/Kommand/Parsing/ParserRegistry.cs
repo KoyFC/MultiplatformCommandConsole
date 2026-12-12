@@ -11,6 +11,7 @@ public static class ParserRegistry
         { KommandParameterType.Text, new TextParser() },
         { KommandParameterType.Position, new PositionParser() },
         { KommandParameterType.Target, new TargetParser() },
+        { KommandParameterType.Command, new CommandParser() },
     };
 
     public static void Register(KommandParameterType parameterType, IArgumentParser parser)

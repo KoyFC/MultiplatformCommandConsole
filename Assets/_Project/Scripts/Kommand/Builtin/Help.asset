@@ -18,7 +18,7 @@ MonoBehaviour:
   m_Description: Lists all commands, or shows how to use one.
   m_Parameters:
   - m_Name: command
-    m_Type: 3
+    m_Type: 7
     m_IsOptional: 1
     m_DefaultValue: 
     m_Description: Command or alias to show.

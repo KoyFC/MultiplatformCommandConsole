@@ -22,6 +22,7 @@ public sealed class KommandAutocomplete : KommandConsoleModule
     private List<string> m_CommandNames = new List<string>();
     private readonly List<string> m_Matches = new List<string>();
     private int m_MatchIndex;
+    private int m_WordStart; // Where the word being completed starts in the input
     private string m_LastCompletedInput;
     private string m_LastRefreshedInput;
     private bool m_IsRedrawPending;
@@ -56,7 +57,7 @@ public sealed class KommandAutocomplete : KommandConsoleModule
         Keyboard keyboard = Keyboard.current;
 
         if (keyboard != null && keyboard.tabKey.wasPressedThisFrame)
-            CompleteCommandName();
+            CompleteWord();
         else if (keyboard != null && IsShowingMatches)
             SelectMatchOnArrows(keyboard);
 
@@ -64,24 +65,24 @@ public sealed class KommandAutocomplete : KommandConsoleModule
     }
 
     // Inserts the selected match. Pressing Tab again right after a completion selects the next one
-    private void CompleteCommandName()
+    private void CompleteWord()
     {
         if (m_Matches.Count == 0) return;
 
         if (IsCycling(Console.InputText))
             m_MatchIndex = (m_MatchIndex + 1) % m_Matches.Count;
 
-        m_LastCompletedInput = m_Matches[m_MatchIndex];
+        m_LastCompletedInput = GetCompletedInput();
         OnInputCompleted?.Invoke(m_LastCompletedInput);
     }
 
-    // Inserts the selected match followed by a space, so the list closes and the parameters show up
+    // Inserts the selected match followed by a space, so the list closes and the next parameters show up
     public void AcceptSelectedMatch()
     {
         if (m_Matches.Count == 0) return;
 
         m_LastCompletedInput = null;
-        OnInputCompleted?.Invoke($"{m_Matches[m_MatchIndex]} ");
+        OnInputCompleted?.Invoke($"{GetCompletedInput()} ");
     }
 
     // Moves the selection without changing the text, unless a match was already inserted with Tab.
@@ -102,12 +103,17 @@ public sealed class KommandAutocomplete : KommandConsoleModule
             m_MatchIndex = (m_MatchIndex + step + m_Matches.Count) % m_Matches.Count;
 
             if (isCycling)
-                input = m_LastCompletedInput = m_Matches[m_MatchIndex];
+                input = m_LastCompletedInput = GetCompletedInput();
 
             m_IsRedrawPending = true;
         }
 
         OnInputCompleted?.Invoke(input);
+    }
+
+    private string GetCompletedInput()
+    {
+        return Console.InputText.Substring(0, m_WordStart) + m_Matches[m_MatchIndex];
     }
 
     private bool IsCycling(string input)
@@ -123,7 +129,7 @@ public sealed class KommandAutocomplete : KommandConsoleModule
         {
             m_LastRefreshedInput = input;
 
-            // While cycling, the matches stay the ones of the text typed before the first Tab
+            // While cycling, the matches stay the ones of the word typed before the first Tab
             if (!IsCycling(input))
                 FindMatches(input);
 
@@ -137,20 +143,83 @@ public sealed class KommandAutocomplete : KommandConsoleModule
         ShowMatches(input);
     }
 
-    // Only while typing the command name. An empty input matches every command, so Tab can list them all
+    // The options for the word being typed that start with it. An empty word matches every option, so Tab can list them all
     private void FindMatches(string input)
     {
         m_Matches.Clear();
         m_MatchIndex = 0;
+        m_WordStart = GetWordStart(input);
 
-        if (input.Any(char.IsWhiteSpace)) return;
+        if (!TryGetOptions(input.Substring(0, m_WordStart), out IEnumerable<string> options)) return;
 
-        string lowerInput = input.ToLowerInvariant();
-        m_Matches.AddRange(m_CommandNames.Where(name => name.StartsWith(lowerInput, StringComparison.Ordinal)));
+        string word = input.Substring(m_WordStart);
+        m_Matches.AddRange(options.Where(option => option.StartsWith(word, StringComparison.OrdinalIgnoreCase)));
 
-        // A name that is already complete selects the next match
-        if (m_Matches.Count > 0 && m_Matches[0] == lowerInput)
+        // A word that is already complete selects the next match
+        if (m_Matches.Count > 0 && string.Equals(m_Matches[0], word, StringComparison.OrdinalIgnoreCase))
             m_MatchIndex = 1 % m_Matches.Count;
+    }
+
+    private static int GetWordStart(string input)
+    {
+        int wordStart = input.Length;
+
+        while (wordStart > 0 && !char.IsWhiteSpace(input[wordStart - 1]))
+            wordStart--;
+
+        return wordStart;
+    }
+
+    // Command names for the first word, then the suggestions of the parameter the word belongs to
+    private bool TryGetOptions(string textBeforeWord, out IEnumerable<string> options)
+    {
+        options = null;
+
+        if (!KommandTokenizer.TryTokenize(textBeforeWord, out Queue<string> tokens, out _)) return false;
+
+        if (tokens.Count == 0)
+        {
+            options = m_CommandNames;
+            return true;
+        }
+
+        if (!Console.TryGetDefinition(tokens.Dequeue(), out KommandDefinitionSO definition)) return false;
+        if (!TryGetParameterAt(definition, tokens.Count, out KommandParameter parameter)) return false;
+
+        options = Console.GetSuggestions(parameter.Type);
+        return true;
+    }
+
+    // The parameter that the token at this index belongs to. A Position takes three tokens and a Text the rest
+    private static bool TryGetParameterAt(KommandDefinitionSO definition, int tokenIndex, out KommandParameter parameter)
+    {
+        int tokensLeft = tokenIndex;
+
+        foreach (KommandParameter candidate in definition.Parameters)
+        {
+            int parameterTokens = GetTokenCount(candidate);
+
+            if (tokensLeft < parameterTokens)
+            {
+                parameter = candidate;
+                return true;
+            }
+
+            tokensLeft -= parameterTokens;
+        }
+
+        parameter = default;
+        return false;
+    }
+
+    private static int GetTokenCount(KommandParameter parameter)
+    {
+        switch (parameter.Type)
+        {
+            case KommandParameterType.Position: return PositionParser.COORDINATE_COUNT;
+            case KommandParameterType.Text: return int.MaxValue;
+            default: return 1;
+        }
     }
 
     // "ec" suggests the rest of the selected match, and "echo" or "echo " suggest its parameters
@@ -158,8 +227,10 @@ public sealed class KommandAutocomplete : KommandConsoleModule
     {
         if (input.Length == 0) return string.Empty;
 
-        if (m_Matches.Count > 0 && !IsCycling(input) && m_Matches[m_MatchIndex].Length > input.Length)
-            return m_Matches[m_MatchIndex].Substring(input.Length);
+        string word = input.Substring(m_WordStart);
+
+        if (m_Matches.Count > 0 && !IsCycling(input) && m_Matches[m_MatchIndex].Length > word.Length)
+            return m_Matches[m_MatchIndex].Substring(word.Length);
 
         if (!KommandTokenizer.TryTokenize(input, out Queue<string> tokens, out _) || tokens.Count == 0) return string.Empty;
 
@@ -189,8 +260,7 @@ public sealed class KommandAutocomplete : KommandConsoleModule
 
             if (parameter.Type == KommandParameterType.Text) break;
 
-            int parameterTokens = parameter.Type == KommandParameterType.Position ? PositionParser.COORDINATE_COUNT : 1;
-            tokensLeft = Mathf.Max(0, tokensLeft - parameterTokens);
+            tokensLeft = Mathf.Max(0, tokensLeft - GetTokenCount(parameter));
         }
 
         return string.Join(" ", remaining);
@@ -207,10 +277,10 @@ public sealed class KommandAutocomplete : KommandConsoleModule
     }
 
     // One match is already shown by the grey suggestion, so the list only appears with two or more.
-    // An empty input matches everything, so the list waits for the first character or Tab
+    // An empty word matches everything, so the list waits for its first character or Tab
     private void ShowMatches(string input)
     {
-        IsShowingMatches = m_Matches.Count > 1 && input.Length > 0;
+        IsShowingMatches = m_Matches.Count > 1 && input.Length > m_WordStart;
         if (m_MatchesPanel == null || m_MatchesText == null) return;
 
         m_MatchesPanel.SetActive(IsShowingMatches);
