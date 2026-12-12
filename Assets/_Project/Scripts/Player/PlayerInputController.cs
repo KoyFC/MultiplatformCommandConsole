@@ -13,11 +13,13 @@ public class PlayerInputController : MonoBehaviour
     private void OnEnable()
     {
         TryEnableInput();
+        KommandConsole.OnOpenChanged += OnKommandConsoleOpenChanged;
     }
 
     private void OnDisable()
     {
         TryDisableInput();
+        KommandConsole.OnOpenChanged -= OnKommandConsoleOpenChanged;
     }
 
     private void TryEnableInput()
@@ -80,6 +82,12 @@ public class PlayerInputController : MonoBehaviour
     {
         MoveInput = Vector2.zero;
         OnMoveInputChanged?.Invoke(MoveInput);
+    }
+
+    // Typing in the console shouldn't move the player
+    private void OnKommandConsoleOpenChanged(bool open)
+    {
+        SetInputActive(!open);
     }
     #endregion
 }

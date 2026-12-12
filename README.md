@@ -1,2 +1,40 @@
 # MultiplatformCommandConsole
 Command Console made in Unity
+
+## Requirements
+
+✅ Done
+🟡 In progress
+⬜ Pending
+
+### Basic (50 %)
+
+| Status | Feature | Description | % | Commit | Date |
+| --- | --- | --- | --- | --- | --- |
+| ✅ | Command Console | The player uses the system through a console with UI (`KommandConsole`) | 10 % | [`f2be8ef`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/f2be8ef) | 2026-12-12 |
+| ✅ | Command definitions as Scriptable Objects | Each command is a `KommandDefinition` with a unique name that acts as its id (`tp`, `weather`…), aliases (`tp` = `teleport`) and a description | 8 % | [`93908a0`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/93908a0) | 2026-12-11 |
+| ✅ | Command Attribute `[Kommand("<id>")]` | C# attribute applied to a static method that links it to an SO by id. The method must take a `KommandContext` | 5 % | [`1fb4669`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/1fb4669) | 2026-12-11 |
+| ✅ | Attribute Linker | Links each method to its SO by turning it into a delegate. Two methods with the same id are an error that cancels the build | 8 % | [`c3aff8a`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/c3aff8a) | 2026-12-12 |
+| ✅ | Command Context | Passes the arguments to the method and provides the `Reply` and `Error` channels | 5 % | [`f8200e4`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/f8200e4) | 2026-12-12 |
+| ✅ | Tokenizer & Parsers | Splits the input into tokens and converts each argument to the type defined in the SO | 7 % | [`9d57fd8`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/9d57fd8) | 2026-12-12 |
+| ✅ | Automatic SO Registering | A new SO can be used in the console without registering it by hand | 7 % | [`24fe649`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/24fe649) | 2026-12-12 |
+
+### Bonus (40 %)
+
+| Status | Feature | Description | % | Commit | Date |
+| --- | --- | --- | --- | --- | --- |
+| ⬜ | Minecraft-like targeting | `@s` (executor), `@p` (nearest player), `@r` (random player), `@a` (all players), `@e` (all entities). Entities are defined explicitly so objects aren't moved by accident (for example, children in a hierarchy) | 12 % |  |  |
+| ⬜ | Relative coordinates | Coordinates relative to the executor with `~`: `tp @s ~ ~1 ~` moves the player up 1 unit on Y | 5 % |  |  |
+| ✅ | Help | `help` lists the commands and `help <command>` shows the description and syntax | 5 % | [`1b49870`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/1b49870) | 2026-12-12 |
+| ⬜ | Command history | `↑` and `↓` cycle through previous commands | 5 % |  |  |
+| ⬜ | Autocomplete | `Tab` completes the command name and, if pressed again, cycles through the matches | 5 % |  |  |
+| ⬜ | Target filtering | Filters by Unity tag and GameObject name: `[tag=Enemy]`, `[name=Zombie]` | 8 % |  |  |
+
+## Packaging
+
+For now all of Kommand lives in `Assets/_Project`. Before exporting it as a `.unitypackage` or UPM package:
+
+- Move the Kommand scripts out of `Assets/_Project/Scripts/Kommand` into their own folder (`Assets/Kommand/Runtime` and `Assets/Kommand/Editor`).
+- Add the `Kommand.Runtime` and `Kommand.Editor` assembly definitions.
+- Change the default registry path (`DEFAULT_REGISTRY_PATH` in `KommandAssetPostprocessor`) so the registry is created outside `_Project`, in the user's `Assets` folder (UPM packages are read-only).
+- Keep the game's example commands (`Echo`, `TimeScale`) out of the package, but include the built-in ones (`Kommand/Builtin`: `help`, `clear`).
