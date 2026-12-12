@@ -58,6 +58,7 @@ public sealed class KommandConsole : MonoBehaviour
         if (!m_ScrollToBottomPending || m_OutputScrollRect == null || !IsOpen) return;
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(m_OutputScrollRect.content);
+        m_OutputScrollRect.StopMovement();
         m_OutputScrollRect.verticalNormalizedPosition = 0f;
         m_ScrollToBottomPending = false;
     }
