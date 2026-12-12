@@ -11,7 +11,7 @@ Command Console made in Unity
 
 | Status | Feature | Description | % | Commit | Date |
 | --- | --- | --- | --- | --- | --- |
-| 🟡 | Command Console | The player uses the system through a console with UI (`KommandConsole`) | 10 % |  |  |
+| ✅ | Command Console | The player uses the system through a console with UI (`KommandConsole`) | 10 % | [`f2be8ef`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/f2be8ef) | 2026-12-12 |
 | ✅ | Command definitions as Scriptable Objects | Each command is a `KommandDefinition` with a unique name that acts as its id (`tp`, `weather`…), aliases (`tp` = `teleport`) and a description | 8 % | [`93908a0`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/93908a0) | 2026-12-11 |
 | ✅ | Command Attribute `[Kommand("<id>")]` | C# attribute applied to a static method that links it to an SO by id. The method must take a `KommandContext` | 5 % | [`1fb4669`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/1fb4669) | 2026-12-11 |
 | ✅ | Attribute Linker | Links each method to its SO by turning it into a delegate. Two methods with the same id are an error that cancels the build | 8 % | [`c3aff8a`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/c3aff8a) | 2026-12-12 |
