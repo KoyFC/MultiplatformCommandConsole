@@ -20,6 +20,7 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     private readonly Queue<string> m_Lines = new Queue<string>();
     private KommandExecutor m_KommandExecutor;
     private bool m_ScrollToBottomPending;
+    private KommandHistory m_History;
     private KommandWordDeletion m_WordDeletion;
 
     public bool IsOpen => m_Panel.activeSelf;
@@ -27,11 +28,13 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     public int InputCaret => m_InputField.stringPosition;
     public bool InputHasSelection => m_InputField.selectionStringAnchorPosition != m_InputField.selectionStringFocusPosition;
 
+    public event Action<string> OnInputSubmitted;
     public static event Action<bool> OnOpenChanged;
 
     private void Awake()
     {
         m_KommandExecutor = new KommandExecutor(m_Registry.Definitions);
+        m_History = GetComponent<KommandHistory>();
         m_WordDeletion = GetComponent<KommandWordDeletion>();
         m_InputField.onFocusSelectAll = false;
         RefreshOutput();
@@ -42,6 +45,9 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     {
         m_InputField.onSubmit.AddListener(OnSubmit);
 
+        if (m_History != null)
+            m_History.OnInputRecalled += ShowRecalledInput;
+
         if (m_WordDeletion != null)
             m_WordDeletion.OnWordDeleted += ApplyWordDeletion;
     }
@@ -49,6 +55,9 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     private void OnDisable()
     {
         m_InputField.onSubmit.RemoveListener(OnSubmit);
+
+        if (m_History != null)
+            m_History.OnInputRecalled -= ShowRecalledInput;
 
         if (m_WordDeletion != null)
             m_WordDeletion.OnWordDeleted -= ApplyWordDeletion;
@@ -87,10 +96,18 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         m_InputField.text = string.Empty;
         m_InputField.ActivateInputField();
 
+        OnInputSubmitted?.Invoke(input);
+
         if (string.IsNullOrWhiteSpace(input)) return;
 
         WriteLine($"> {input}");
         m_KommandExecutor.Execute(input, m_Executor, this);
+    }
+
+    private void ShowRecalledInput(string text)
+    {
+        m_InputField.text = text;
+        m_InputField.MoveTextEnd(false);
     }
 
     private void ApplyWordDeletion(string text, int caret)
