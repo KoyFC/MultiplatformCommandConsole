@@ -24,11 +24,11 @@ public sealed class KommandExecutor
         LogHandlersWithoutDefinition(definitions);
     }
 
-    public void Execute(string input, GameObject executor, Action<string> reply, Action<string> error)
+    public void Execute(string input, GameObject executor, IKommandOutput output)
     {
         if (!KommandTokenizer.TryTokenize(input, out Queue<string> tokens, out string syntaxError))
         {
-            error?.Invoke(syntaxError);
+            output?.WriteError(syntaxError);
             return;
         }
 
@@ -38,11 +38,11 @@ public sealed class KommandExecutor
 
         if (!m_DefinitionsByName.TryGetValue(invokedName, out KommandDefinitionSO definition))
         {
-            error?.Invoke($"Unknown command '{invokedName}'. Type 'help' to see all commands.");
+            output?.WriteError($"Unknown command '{invokedName}'. Type 'help' to see all commands.");
             return;
         }
 
-        KommandContext context = new KommandContext(definition, invokedName, input, executor, reply, error);
+        KommandContext context = new KommandContext(definition, invokedName, input, executor, output);
 
         if (!TryParseArguments(tokens, context, out string argumentError))
         {

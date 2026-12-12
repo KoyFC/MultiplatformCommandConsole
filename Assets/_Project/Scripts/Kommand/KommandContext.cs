@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -6,8 +5,7 @@ using UnityEngine;
 public sealed class KommandContext
 {
     private readonly Dictionary<string, object> m_Arguments = new Dictionary<string, object>();
-    private readonly Action<string> m_Reply;
-    private readonly Action<string> m_Error;
+    private readonly IKommandOutput m_Output;
 
     public KommandDefinitionSO Definition { get; }
     public string InvokedName { get; } // "teleport" if the player used the alias
@@ -15,14 +13,13 @@ public sealed class KommandContext
     public GameObject Executor { get; } // may be null
     public bool HasErrors { get; private set; }
 
-    public KommandContext(KommandDefinitionSO definition, string invokedName, string rawInput, GameObject executor, Action<string> reply, Action<string> error)
+    public KommandContext(KommandDefinitionSO definition, string invokedName, string rawInput, GameObject executor, IKommandOutput output)
     {
         Definition = definition;
         InvokedName = invokedName;
         RawInput = rawInput;
         Executor = executor;
-        m_Reply = reply;
-        m_Error = error;
+        m_Output = output;
     }
 
     internal void SetArgument(string parameterName, object value)
@@ -72,12 +69,17 @@ public sealed class KommandContext
 
     public void Reply(string message)
     {
-        m_Reply?.Invoke(message);
+        m_Output?.WriteLine(message);
     }
 
     public void Error(string message)
     {
         HasErrors = true;
-        m_Error?.Invoke(message);
+        m_Output?.WriteError(message);
+    }
+
+    public void ClearOutput()
+    {
+        m_Output?.Clear();
     }
 }

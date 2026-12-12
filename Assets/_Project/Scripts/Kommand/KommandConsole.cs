@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public sealed class KommandConsole : MonoBehaviour
+public sealed class KommandConsole : MonoBehaviour, IKommandOutput
 {
     [SerializeField] private GameObject m_Panel;
     [SerializeField] private TMP_InputField m_InputField;
@@ -72,7 +72,7 @@ public sealed class KommandConsole : MonoBehaviour
         if (string.IsNullOrWhiteSpace(input)) return;
 
         WriteLine($"> {input}");
-        m_KommandExecutor.Execute(input, m_Executor, WriteLine, WriteError);
+        m_KommandExecutor.Execute(input, m_Executor, this);
     }
 
     public void SetOpen(bool open)
@@ -99,6 +99,12 @@ public sealed class KommandConsole : MonoBehaviour
     public void WriteError(string message)
     {
         AddLine($"<color=#{ColorUtility.ToHtmlStringRGB(m_ErrorColor)}>{Escape(message)}</color>");
+    }
+
+    public void Clear()
+    {
+        m_Lines.Clear();
+        RefreshOutput();
     }
 
     private void AddLine(string line)
