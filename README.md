@@ -6,6 +6,7 @@ Command Console made in Unity
 ✅ Done
 🟡 In progress
 ⬜ Pending
+🔍 Under consideration
 
 ### Basic (50 %)
 
@@ -29,6 +30,16 @@ Command Console made in Unity
 | ✅ | Command history | `↑` and `↓` cycle through previous commands | 5 % | [`cdc389b`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/cdc389b) | 2026-12-12 |
 | ✅ | Autocomplete | `Tab` completes the command name and, if pressed again, cycles through the matches | 5 % | [`f010b3c`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/f010b3c) | 2026-12-12 |
 | ✅ | Target filtering | Filters by Unity tag and GameObject name: `[tag=Enemy]`, `[name=Zombie]`, `[tag!=Enemy]`. Several filters must all match (AND): `[tag=Enemy,name!=Zombie]` | 8 % | [`c52a365`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/c52a365) | 2026-12-13 |
+
+### Extras
+
+Features beyond the requirements.
+
+| Status | Feature | Description | Commit | Date |
+| --- | --- | --- | --- | --- |
+| ✅ | Optional console modules | Input, history, autocomplete and word deletion are `KommandConsoleModule` components. Removing or disabling one only turns its feature off. The inspector shows a note saying what each one does | [`9ba36af`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/9ba36af) | 2026-12-12 |
+| ✅ | Argument suggestions | Autocomplete also completes arguments with suggestions for their type: command names, `true`/`false`, and target selectors plus entity names. The matches show in a list that opens after a space and is navigated with `↑`/`↓` | [`36dea6e`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/36dea6e) | 2026-12-12 |
+| 🔍 | Fixed option suggestions | Suggestions for closed lists of values. Lists of data, like `weather clear\|rain\|thunder`, would be options set on the parameter in the SO. Lists that live in code, like the `gamerule` rules, would be a parameter type with its own parser and suggester | - | - |
 
 ## Packaging
 
