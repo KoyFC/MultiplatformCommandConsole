@@ -8,6 +8,12 @@ public class PlayerMovement : MonoBehaviour
 
     [SerializeField] private float m_MoveSpeed = 5f;
 
+    public float MoveSpeed
+    {
+        get => m_MoveSpeed;
+        set => m_MoveSpeed = value;
+    }
+
     private void Awake()
     {
         m_CharacterController = GetComponent<CharacterController>();

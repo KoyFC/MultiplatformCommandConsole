@@ -6,5 +6,6 @@ public enum KommandParameterType
     Word,
     Text,
     Position,
-    Target
+    Target,
+    Command
 }

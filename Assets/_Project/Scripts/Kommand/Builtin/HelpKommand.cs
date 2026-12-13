@@ -7,7 +7,7 @@ public static class HelpKommand
     [Kommand("help")]
     private static void Help(KommandContext context)
     {
-        if (!context.TryGet("command", out string name))
+        if (!context.TryGet("command", out KommandDefinitionSO command))
         {
             foreach (KommandDefinitionSO definition in context.Definitions)
             {
@@ -17,12 +17,6 @@ public static class HelpKommand
                     context.Reply($"{INDENT}Aliases: {string.Join(", ", definition.Aliases)}");
             }
 
-            return;
-        }
-
-        if (!context.TryGetDefinition(name, out KommandDefinitionSO command))
-        {
-            context.Error($"Unknown command '{name}'.");
             return;
         }
 
