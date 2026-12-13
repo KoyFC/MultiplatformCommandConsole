@@ -19,9 +19,11 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     [SerializeField, Min(1)] private int m_MaxLines = 200;
     [SerializeField] private Color m_ErrorColor = Color.tomato;
 
-    private readonly Queue<string> m_Lines = new Queue<string>();
     private KommandExecutor m_KommandExecutor;
+    private readonly Queue<string> m_Lines = new Queue<string>();
     private bool m_ScrollToBottomPending;
+
+    // Optional modules on the same GameObject
     private KommandHistory m_History;
     private KommandWordDeletion m_WordDeletion;
     private KommandAutocomplete m_Autocomplete;
@@ -35,10 +37,12 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         set => m_Executor = value;
     }
 
+    public IEnumerable<KommandDefinitionSO> Definitions => m_KommandExecutor.Definitions;
+
+    // Read by the modules
     public string InputText => m_InputField.text;
     public int InputCaret => m_InputField.stringPosition;
     public bool InputHasSelection => m_InputField.selectionStringAnchorPosition != m_InputField.selectionStringFocusPosition;
-    public IEnumerable<KommandDefinitionSO> Definitions => m_KommandExecutor.Definitions;
 
     // Up and Down move through the autocomplete matches while they are shown, instead of the history
     public bool IsShowingMatches => m_Autocomplete != null && m_Autocomplete.IsShowingMatches;
@@ -46,6 +50,7 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     public event Action<string> OnInputSubmitted;
     public static event Action<bool> OnOpenChanged;
 
+    #region Unity Methods
     private void Awake()
     {
         m_KommandExecutor = new KommandExecutor(m_Registry.Definitions);
@@ -101,18 +106,27 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
 
         ScrollToBottomIfPending();
     }
+    #endregion
 
-    // Waits until the end of the frame so the content already has the height of the new lines
-    private void ScrollToBottomIfPending()
+    #region Opening
+    public void SetOpen(bool open)
     {
-        if (!m_ScrollToBottomPending || m_OutputScrollRect == null) return;
+        m_Panel.SetActive(open);
 
-        LayoutRebuilder.ForceRebuildLayoutImmediate(m_OutputScrollRect.content);
-        m_OutputScrollRect.StopMovement();
-        m_OutputScrollRect.verticalNormalizedPosition = 0f;
-        m_ScrollToBottomPending = false;
+        if (open)
+        {
+            m_InputField.text = string.Empty;
+            m_InputField.ActivateInputField();
+            m_ScrollToBottomPending = true;
+        }
+        else
+            m_InputField.DeactivateInputField();
+
+        OnOpenChanged?.Invoke(open);
     }
+    #endregion
 
+    #region Commands
     private void OnSubmit(string input)
     {
         // Enter picks the selected autocomplete match instead of running the command
@@ -135,6 +149,12 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         m_KommandExecutor.Execute(input, Executor, this);
     }
 
+    private static GameObject GetFirstPlayer()
+    {
+        KommandEntity player = KommandEntityRegistry.Players.FirstOrDefault();
+        return player != null ? player.gameObject : null;
+    }
+
     public bool TryGetDefinition(string name, out KommandDefinitionSO definition)
     {
         return m_KommandExecutor.TryGetDefinition(name, out definition);
@@ -144,13 +164,9 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     {
         return m_KommandExecutor.GetSuggestions(parameterType);
     }
+    #endregion
 
-    private static GameObject GetFirstPlayer()
-    {
-        KommandEntity player = KommandEntityRegistry.Players.FirstOrDefault();
-        return player != null ? player.gameObject : null;
-    }
-
+    #region Modules
     private void ReplaceInput(string text)
     {
         m_InputField.text = text;
@@ -162,23 +178,9 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         m_InputField.text = text;
         m_InputField.stringPosition = caret;
     }
+    #endregion
 
-    public void SetOpen(bool open)
-    {
-        m_Panel.SetActive(open);
-
-        if (open)
-        {
-            m_InputField.text = string.Empty;
-            m_InputField.ActivateInputField();
-            m_ScrollToBottomPending = true;
-        }
-        else
-            m_InputField.DeactivateInputField();
-
-        OnOpenChanged?.Invoke(open);
-    }
-
+    #region Output
     public void WriteLine(string message)
     {
         AddLine(KommandRichText.Escape(message));
@@ -211,4 +213,16 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         if (m_OutputText != null)
             m_OutputText.text = string.Join("\n", m_Lines);
     }
+
+    // Waits until the end of the frame so the content already has the height of the new lines
+    private void ScrollToBottomIfPending()
+    {
+        if (!m_ScrollToBottomPending || m_OutputScrollRect == null) return;
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(m_OutputScrollRect.content);
+        m_OutputScrollRect.StopMovement();
+        m_OutputScrollRect.verticalNormalizedPosition = 0f;
+        m_ScrollToBottomPending = false;
+    }
+    #endregion
 }
