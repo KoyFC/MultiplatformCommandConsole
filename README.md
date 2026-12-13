@@ -28,7 +28,7 @@ Command Console made in Unity
 | ✅ | Help | `help` lists the commands and `help <command>` shows the description and syntax | 5 % | [`1b49870`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/1b49870) | 2026-12-12 |
 | ✅ | Command history | `↑` and `↓` cycle through previous commands | 5 % | [`cdc389b`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/cdc389b) | 2026-12-12 |
 | ✅ | Autocomplete | `Tab` completes the command name and, if pressed again, cycles through the matches | 5 % | [`f010b3c`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/f010b3c) | 2026-12-12 |
-| ⬜ | Target filtering | Filters by Unity tag and GameObject name: `[tag=Enemy]`, `[name=Zombie]` | 8 % |  |  |
+| ✅ | Target filtering | Filters by Unity tag and GameObject name: `[tag=Enemy]`, `[name=Zombie]`, `[tag!=Enemy]`. Several filters must all match (AND): `[tag=Enemy,name!=Zombie]` | 8 % | [`c52a365`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/c52a365) | 2026-12-13 |
 
 ## Packaging
 
