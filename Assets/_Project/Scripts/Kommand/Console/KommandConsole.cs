@@ -27,6 +27,14 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     private KommandAutocomplete m_Autocomplete;
 
     public bool IsOpen => m_Panel.activeSelf;
+
+    // Runs the commands, for @s and ~. If none was set (or it was set to null), the first KommandEntity marked as player
+    public GameObject Executor
+    {
+        get => m_Executor != null ? m_Executor : GetFirstPlayer();
+        set => m_Executor = value;
+    }
+
     public string InputText => m_InputField.text;
     public int InputCaret => m_InputField.stringPosition;
     public bool InputHasSelection => m_InputField.selectionStringAnchorPosition != m_InputField.selectionStringFocusPosition;
@@ -124,7 +132,7 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         if (string.IsNullOrWhiteSpace(input)) return;
 
         WriteLine($"> {input}");
-        m_KommandExecutor.Execute(input, GetExecutor(), this);
+        m_KommandExecutor.Execute(input, Executor, this);
     }
 
     public bool TryGetDefinition(string name, out KommandDefinitionSO definition)
@@ -137,10 +145,8 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         return m_KommandExecutor.GetSuggestions(parameterType);
     }
 
-    private GameObject GetExecutor()
+    private static GameObject GetFirstPlayer()
     {
-        if (m_Executor != null) return m_Executor;
-
         KommandEntity player = KommandEntityRegistry.Players.FirstOrDefault();
         return player != null ? player.gameObject : null;
     }
