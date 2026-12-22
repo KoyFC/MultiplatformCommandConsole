@@ -28,5 +28,11 @@ public class PlayerMovement : MonoBehaviour
         // Move relative to the camera's Y rotation
         Vector3 moveDirection = Quaternion.Euler(0f, Camera.main.transform.eulerAngles.y, 0f) * localDirection;
         m_CharacterController.Move(moveDirection * m_MoveSpeed * Time.deltaTime);
+
+        // Face the direction of movement if there is any input
+        if (moveDirection.sqrMagnitude > 0f)
+        {
+            transform.forward = moveDirection.normalized;
+        }
     }
 }
