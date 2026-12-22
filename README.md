@@ -41,6 +41,10 @@ Features beyond the requirements.
 | ✅ | Argument suggestions | Autocomplete also completes arguments with suggestions for their type: command names, `true`/`false`, and target selectors plus entity names. The matches show in a list that opens after a space and is navigated with `↑`/`↓` | [`36dea6e`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/36dea6e) | 2026-12-12 |
 | 🔍 | Fixed option suggestions | Suggestions for closed lists of values. Lists of data, like `weather clear\|rain\|thunder`, would be options set on the parameter in the SO. Lists that live in code, like the `gamerule` rules, would be a parameter type with its own parser and suggester | - | - |
 
+## Credits
+
+- **Dart Monkey** model and textures (`Assets/_Project/Models/DartMonkey`): from *Bloons TD 6*, property of Ninja Kiwi. Used for educational purposes only. This project is not affiliated with or endorsed by Ninja Kiwi.
+
 ## Packaging
 
 For now all of Kommand lives in `Assets/_Project`. Before exporting it as a `.unitypackage` or UPM package:
