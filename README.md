@@ -39,6 +39,8 @@ Features beyond the requirements.
 | --- | --- | --- | --- | --- |
 | ✅ | Optional console modules | Input, history, autocomplete and word deletion are `KommandConsoleModule` components. Removing or disabling one only turns its feature off. The inspector shows a note saying what each one does | [`9ba36af`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/9ba36af) | 2026-12-12 |
 | ✅ | Argument suggestions | Autocomplete also completes arguments with suggestions for their type: command names, `true`/`false`, and target selectors plus entity names. The matches show in a list that opens after a space and is navigated with `↑`/`↓` | [`36dea6e`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/36dea6e) | 2026-12-12 |
+| ✅ | Prefab pool | `PrefabPool` reuses instances of any prefab instead of creating and destroying them. It is generic, creates itself on first use and ignores double releases | [`8560149`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/8560149) | 2026-12-23 |
+| ✅ | Toon shader | URP shader with two flat tones and an outline. The stencil buffer keeps the outline on the silhouette and off the inside of the model | [`5d02a76`](https://github.com/KoyFC/MultiplatformCommandConsole/commit/5d02a76) | 2026-12-23 |
 | 🔍 | Fixed option suggestions | Suggestions for closed lists of values. Lists of data, like `weather clear\|rain\|thunder`, would be options set on the parameter in the SO. Lists that live in code, like the `gamerule` rules, would be a parameter type with its own parser and suggester | - | - |
 
 ## Credits
