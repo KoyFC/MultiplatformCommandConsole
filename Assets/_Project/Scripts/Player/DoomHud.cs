@@ -1,0 +1,139 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class DoomHud : MonoBehaviour
+{
+    private const float CONSOLE_ALPHA = 0.35f;
+    private const float FLASH_TIME = 0.04f;
+    private const float FIRING_FACE_TIME = 0.4f;
+    private const float RECOIL = 4f;
+    private const float RECOIL_RECOVERY = 50f; // Units per second
+    private const float BOB_WIDTH = 4f;
+    private const float BOB_HEIGHT = 2.5f;
+    private const float BOB_FREQUENCY = 7f;
+    private const float GLANCE_STEP_TIME = 0.45f;
+
+    [SerializeField] private PlayerDoomMode m_PlayerDoomMode;
+    [SerializeField] private PlayerAmmo m_PlayerAmmo;
+    [SerializeField] private PlayerGun m_PlayerGun;
+    [SerializeField] private CharacterController m_CharacterController;
+
+    [SerializeField] private CanvasGroup m_CanvasGroup;
+    [SerializeField] private TMP_Text m_AmmoText;
+    [SerializeField] private Image m_WeaponImage;
+    [SerializeField] private Sprite[] m_WeaponFrames;
+    [SerializeField] private RectTransform m_MuzzleFlash; // Behind the weapon, so it peeks out of the barrels
+    [SerializeField] private Image m_FaceImage;
+    [SerializeField] private Sprite[] m_FaceFrames; // The first one is the resting face
+    [SerializeField] private Vector2 m_GlanceInterval = new(2.5f, 5.5f);
+    [SerializeField] private Sprite m_FiringFace;
+
+    private Vector2 m_WeaponPosition;
+    private Vector2 m_FlashPosition;
+    private int m_WeaponFrame;
+    private float m_Recoil;
+    private float m_BobTime;
+    private float m_FlashEndTime;
+    private float m_FiringEndTime;
+    private float m_NextGlanceTime;
+    private int m_LookSteps;
+
+    private void Awake()
+    {
+        m_WeaponPosition = m_WeaponImage.rectTransform.anchoredPosition;
+        m_FlashPosition = m_MuzzleFlash.anchoredPosition;
+    }
+
+    private void OnEnable()
+    {
+        m_PlayerAmmo.OnAmmoChanged += RefreshAmmo;
+        m_PlayerGun.OnShot += OnShot;
+
+        // Ammo can change while the HUD is off
+        RefreshAmmo();
+        m_Recoil = 0f;
+        m_FlashEndTime = 0f;
+        m_FiringEndTime = 0f;
+        ScheduleGlance();
+        m_MuzzleFlash.gameObject.SetActive(false);
+    }
+
+    private void OnDisable()
+    {
+        m_PlayerAmmo.OnAmmoChanged -= RefreshAmmo;
+        m_PlayerGun.OnShot -= OnShot;
+    }
+
+    private void Update()
+    {
+        m_CanvasGroup.alpha = m_PlayerDoomMode.IsConsoleOpen ? CONSOLE_ALPHA : 1f;
+        m_MuzzleFlash.gameObject.SetActive(Time.time < m_FlashEndTime);
+        MoveWeapon();
+        UpdateFace();
+    }
+
+    private void RefreshAmmo()
+    {
+        m_AmmoText.text = m_PlayerAmmo.Ammo.ToString();
+    }
+
+    private void OnShot()
+    {
+        m_WeaponFrame = (m_WeaponFrame + 1) % m_WeaponFrames.Length;
+        m_WeaponImage.sprite = m_WeaponFrames[m_WeaponFrame];
+        m_Recoil = RECOIL;
+        // Every other shot, a flash on all of them is tiring to look at
+        if (m_WeaponFrame == 0) m_FlashEndTime = Time.time + FLASH_TIME;
+        m_FiringEndTime = Time.time + FIRING_FACE_TIME;
+    }
+
+    // Only moves down from the start position, so the cut off arms never show
+    private void MoveWeapon()
+    {
+        Vector3 velocity = m_CharacterController.velocity;
+        velocity.y = 0f;
+
+        Vector2 offset = Vector2.zero;
+        if (velocity.sqrMagnitude > 0.1f)
+        {
+            m_BobTime += Time.deltaTime * BOB_FREQUENCY;
+            offset = new Vector2(Mathf.Sin(m_BobTime) * BOB_WIDTH, -Mathf.Abs(Mathf.Cos(m_BobTime)) * BOB_HEIGHT);
+        }
+
+        m_Recoil = Mathf.MoveTowards(m_Recoil, 0f, RECOIL_RECOVERY * Time.deltaTime);
+        offset.y -= m_Recoil;
+        m_WeaponImage.rectTransform.anchoredPosition = m_WeaponPosition + offset;
+        m_MuzzleFlash.anchoredPosition = m_FlashPosition + offset;
+    }
+
+    private void UpdateFace()
+    {
+        if (Time.time < m_FiringEndTime)
+        {
+            m_FaceImage.sprite = m_FiringFace;
+            ScheduleGlance();
+            return;
+        }
+
+        // Negative until the glance starts
+        int step = Mathf.FloorToInt((Time.time - m_NextGlanceTime) / GLANCE_STEP_TIME);
+        if (step > m_LookSteps) ScheduleGlance();
+
+        m_FaceImage.sprite = m_FaceFrames[GetFaceFrame(step)];
+    }
+
+    // Looks from side to side raising an eyebrow, then gets angry. No in-between frames, so it snaps
+    private int GetFaceFrame(int step)
+    {
+        if (step < 0 || step > m_LookSteps) return 0;
+
+        return step == m_LookSteps ? 3 : 1 + step % 2;
+    }
+
+    private void ScheduleGlance()
+    {
+        m_NextGlanceTime = Time.time + Random.Range(m_GlanceInterval.x, m_GlanceInterval.y);
+        m_LookSteps = 2 * Random.Range(1, 4);
+    }
+}

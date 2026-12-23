@@ -8,6 +8,7 @@ public class PlayerDoomMode : MonoBehaviour
 {
     [SerializeField] private CinemachineCamera m_DoomCamera;
     [SerializeField] private GameObject m_Model;
+    [SerializeField] private GameObject m_Hud;
     [Tooltip("Degrees per pixel.")]
     [SerializeField] private float m_MouseSensitivity = 0.15f;
     [Tooltip("Degrees per second.")]
@@ -18,12 +19,14 @@ public class PlayerDoomMode : MonoBehaviour
     private bool m_IsConsoleOpen;
 
     public bool IsActive { get; private set; }
+    public bool IsConsoleOpen => m_IsConsoleOpen;
 
     private void Awake()
     {
         m_PlayerInputController = GetComponent<PlayerInputController>();
         m_Renderers = m_Model.GetComponentsInChildren<Renderer>(true);
         m_DoomCamera.gameObject.SetActive(false);
+        if (m_Hud != null) m_Hud.SetActive(false);
     }
 
     private void OnEnable()
@@ -56,6 +59,7 @@ public class PlayerDoomMode : MonoBehaviour
         IsActive = active;
 
         if (m_DoomCamera != null) m_DoomCamera.gameObject.SetActive(active);
+        if (m_Hud != null) m_Hud.SetActive(active);
 
         // The model stays active because the darts leave from its hand
         foreach (Renderer modelRenderer in m_Renderers)
