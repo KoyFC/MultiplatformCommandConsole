@@ -10,6 +10,8 @@ public class EnemyChase : MonoBehaviour
     [Tooltip("From the center of the enemy to the surface of the player.")]
     [SerializeField] private float m_ContactDistance = 0.75f;
     [SerializeField] private float m_HoverHeight = 0.9f;
+    [Tooltip("Tilts as much as the camera, so its lower part is visible from above.")]
+    [SerializeField] private bool m_TiltsWithCamera;
 
     [Header("Jump back after a hit")]
     [SerializeField, Min(0f)] private float m_JumpDistance = 6f;
@@ -17,6 +19,7 @@ public class EnemyChase : MonoBehaviour
     [SerializeField, Min(0.1f)] private float m_JumpDuration = 0.7f;
 
     private Rigidbody m_Rigidbody;
+    private Transform m_Camera;
     private Collider m_PlayerCollider;
     private IDamageable m_Player;
     private float m_NextDamageTime;
@@ -25,6 +28,7 @@ public class EnemyChase : MonoBehaviour
     private void Awake()
     {
         m_Rigidbody = GetComponent<Rigidbody>();
+        m_Camera = Camera.main.transform;
     }
 
     // A reused enemy could still be in the middle of a jump
@@ -60,7 +64,7 @@ public class EnemyChase : MonoBehaviour
         direction.y = 0f;
         direction.Normalize();
 
-        if (direction != Vector3.zero) m_Rigidbody.MoveRotation(Quaternion.LookRotation(direction));
+        if (direction != Vector3.zero) m_Rigidbody.MoveRotation(GetRotation(direction));
 
         if (Time.time < m_JumpEndTime)
         {
@@ -82,6 +86,14 @@ public class EnemyChase : MonoBehaviour
         m_JumpEndTime = Time.time + m_JumpDuration;
         m_Rigidbody.excludeLayers = ~0; // Nothing blocks the jump but bullets still hit
         m_Player.TakeDamage(m_Damage);
+    }
+
+    private Quaternion GetRotation(Vector3 direction)
+    {
+        Quaternion rotation = Quaternion.LookRotation(direction);
+        if (!m_TiltsWithCamera) return rotation;
+
+        return Quaternion.FromToRotation(Vector3.up, m_Camera.up) * rotation;
     }
 
     private Vector3 GetJumpVelocity(Vector3 direction)
