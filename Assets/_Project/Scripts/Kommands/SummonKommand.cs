@@ -15,6 +15,7 @@ public static class SummonKommand
         entity.name = entityName;
         entity.transform.position = point;
         entity.AddComponent<KommandEntity>();
+        entity.AddComponent<Breakable>();
 
         context.Reply($"Summoned {entityName} at {point}.");
     }
