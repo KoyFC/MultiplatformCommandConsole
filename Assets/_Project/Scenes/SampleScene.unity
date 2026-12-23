@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 4686908}
   - component: {fileID: 4686907}
   - component: {fileID: 4686906}
+  - component: {fileID: 4686910}
   m_Layer: 0
   m_Name: Zombie
   m_TagString: Enemy
@@ -245,6 +246,18 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4686904}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &4686910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4686904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75c07a0fa28e651648c55a2f8ac48233, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Breakable
 --- !u!1 &36149204
 GameObject:
   m_ObjectHideFlags: 0
@@ -1620,6 +1633,7 @@ GameObject:
   - component: {fileID: 1065868787}
   - component: {fileID: 1065868786}
   - component: {fileID: 1065868785}
+  - component: {fileID: 1065868789}
   m_Layer: 0
   m_Name: Zombie
   m_TagString: Enemy
@@ -1733,6 +1747,18 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1065868783}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1065868789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1065868783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75c07a0fa28e651648c55a2f8ac48233, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Breakable
 --- !u!1 &1097299215
 GameObject:
   m_ObjectHideFlags: 0
@@ -2286,6 +2312,7 @@ GameObject:
   - component: {fileID: 1603799249}
   - component: {fileID: 1603799248}
   - component: {fileID: 1603799247}
+  - component: {fileID: 1603799251}
   m_Layer: 0
   m_Name: Villager
   m_TagString: Untagged
@@ -2399,6 +2426,18 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1603799245}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1603799251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1603799245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75c07a0fa28e651648c55a2f8ac48233, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Breakable
 --- !u!1 &1663929493
 GameObject:
   m_ObjectHideFlags: 0
@@ -2753,6 +2792,7 @@ GameObject:
   - component: {fileID: 2146813951}
   - component: {fileID: 2146813950}
   - component: {fileID: 2146813949}
+  - component: {fileID: 2146813953}
   m_Layer: 0
   m_Name: Skeleton
   m_TagString: Enemy
@@ -2866,6 +2906,18 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2146813947}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &2146813953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2146813947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75c07a0fa28e651648c55a2f8ac48233, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Breakable
 --- !u!1001 &4484181814854949547
 PrefabInstance:
   m_ObjectHideFlags: 0
