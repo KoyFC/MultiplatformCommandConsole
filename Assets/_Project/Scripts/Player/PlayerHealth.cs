@@ -23,7 +23,12 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (Health <= 0 || Time.time < m_VulnerableTime) return;
 
         m_VulnerableTime = Time.time + m_InvulnerableTime;
-        Health = Mathf.Max(Health - amount, 0);
+        SetHealth(Health - amount);
+    }
+
+    public void SetHealth(int health)
+    {
+        Health = Mathf.Clamp(health, 0, m_MaxHealth);
         OnHealthChanged?.Invoke();
 
         if (Health == 0) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
