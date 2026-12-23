@@ -11,10 +11,16 @@ public class EnemyChase : MonoBehaviour
     [SerializeField] private float m_ContactDistance = 0.75f;
     [SerializeField] private float m_HoverHeight = 0.9f;
 
+    [Header("Jump back after a hit")]
+    [SerializeField, Min(0f)] private float m_JumpDistance = 6f;
+    [SerializeField, Min(0f)] private float m_JumpHeight = 1.5f;
+    [SerializeField, Min(0.1f)] private float m_JumpDuration = 0.7f;
+
     private Rigidbody m_Rigidbody;
     private Collider m_PlayerCollider;
     private IDamageable m_Player;
     private float m_NextDamageTime;
+    private float m_JumpEndTime;
 
     private void Awake()
     {
@@ -47,6 +53,16 @@ public class EnemyChase : MonoBehaviour
         direction.y = 0f;
         direction.Normalize();
 
+        if (direction != Vector3.zero) m_Rigidbody.MoveRotation(Quaternion.LookRotation(direction));
+
+        if (Time.time < m_JumpEndTime)
+        {
+            m_Rigidbody.linearVelocity = GetJumpVelocity(direction);
+            return;
+        }
+
+        m_Rigidbody.excludeLayers = 0;
+
         // Distance instead of collision events, which a still CharacterController doesn't raise
         bool isTouching = Vector3.Distance(player.ClosestPoint(position), position) <= m_ContactDistance;
 
@@ -54,10 +70,20 @@ public class EnemyChase : MonoBehaviour
         velocity.y = Mathf.Clamp(player.min.y + m_HoverHeight - position.y, -1f, 1f) * m_Speed;
         m_Rigidbody.linearVelocity = velocity;
 
-        if (direction != Vector3.zero) m_Rigidbody.MoveRotation(Quaternion.LookRotation(direction));
-
         if (!isTouching || Time.time < m_NextDamageTime) return;
         m_NextDamageTime = Time.time + m_DamageInterval;
+        m_JumpEndTime = Time.time + m_JumpDuration;
+        m_Rigidbody.excludeLayers = ~0; // Nothing blocks the jump but bullets still hit
         m_Player.TakeDamage(m_Damage);
+    }
+
+    private Vector3 GetJumpVelocity(Vector3 direction)
+    {
+        Vector3 velocity = -direction * m_JumpDistance / m_JumpDuration;
+
+        // Goes from 1 to -1, up in the first half and down in the second
+        float vertical = 2f * (m_JumpEndTime - Time.time) / m_JumpDuration - 1f;
+        velocity.y = vertical * 4f * m_JumpHeight / m_JumpDuration;
+        return velocity;
     }
 }
