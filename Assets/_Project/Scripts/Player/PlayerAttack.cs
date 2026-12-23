@@ -61,7 +61,8 @@ public class PlayerAttack : MonoBehaviour
 
     private void Update()
     {
-        if (!m_PlayerDoomMode.IsActive && IsStickPushed) TryAttack(AimSource.Stick);
+        if (IsStickPushed) TryAttack(AimSource.Stick);
+        if (m_PlayerInputController.IsAttackHeld) TryAttack(m_PlayerInputController.IsAttackFromCursor ? AimSource.Cursor : AimSource.Facing);
 
         if (m_IsAiming) UpdateAim();
     }
@@ -73,7 +74,7 @@ public class PlayerAttack : MonoBehaviour
 
     private void TryAttack(AimSource aimSource)
     {
-        if (m_IsAttacking) return;
+        if (m_IsAttacking || m_PlayerDoomMode.IsActive) return;
 
         m_AimSource = aimSource;
         m_AimDirection = transform.forward;

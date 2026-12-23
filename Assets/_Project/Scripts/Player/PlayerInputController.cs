@@ -12,6 +12,10 @@ public class PlayerInputController : MonoBehaviour
 
     [SerializeField] private InputActionReference m_AttackActionReference;
     public event Action<bool> OnAttackInput; // usesCursor
+    // A touch tap is pressed and released in the same frame
+    public bool IsAttackHeld => m_InputActive
+        && (m_AttackActionReference.action.IsPressed() || m_AttackActionReference.action.WasPerformedThisFrame());
+    public bool IsAttackFromCursor => m_AttackActionReference.action.activeControl?.device is Pointer or Keyboard;
 
     [SerializeField] private InputActionReference m_LookActionReference;
     public Vector2 LookInput => m_InputActive ? m_LookActionReference.action.ReadValue<Vector2>() : Vector2.zero;
