@@ -16,11 +16,13 @@ public class DoomHud : MonoBehaviour
 
     [SerializeField] private PlayerDoomMode m_PlayerDoomMode;
     [SerializeField] private PlayerAmmo m_PlayerAmmo;
+    [SerializeField] private PlayerHealth m_PlayerHealth;
     [SerializeField] private PlayerGun m_PlayerGun;
     [SerializeField] private CharacterController m_CharacterController;
 
     [SerializeField] private CanvasGroup m_CanvasGroup;
     [SerializeField] private TMP_Text m_AmmoText;
+    [SerializeField] private TMP_Text m_HealthText;
     [SerializeField] private Image m_WeaponImage;
     [SerializeField] private Sprite[] m_WeaponFrames;
     [SerializeField] private RectTransform m_MuzzleFlash; // Behind the weapon, so it peeks out of the barrels
@@ -48,10 +50,12 @@ public class DoomHud : MonoBehaviour
     private void OnEnable()
     {
         m_PlayerAmmo.OnAmmoChanged += RefreshAmmo;
+        m_PlayerHealth.OnHealthChanged += RefreshHealth;
         m_PlayerGun.OnShot += OnShot;
 
-        // Ammo can change while the HUD is off
+        // Ammo and health can change while the HUD is off
         RefreshAmmo();
+        RefreshHealth();
         m_Recoil = 0f;
         m_FlashEndTime = 0f;
         m_FiringEndTime = 0f;
@@ -62,6 +66,7 @@ public class DoomHud : MonoBehaviour
     private void OnDisable()
     {
         m_PlayerAmmo.OnAmmoChanged -= RefreshAmmo;
+        m_PlayerHealth.OnHealthChanged -= RefreshHealth;
         m_PlayerGun.OnShot -= OnShot;
     }
 
@@ -76,6 +81,11 @@ public class DoomHud : MonoBehaviour
     private void RefreshAmmo()
     {
         m_AmmoText.text = m_PlayerAmmo.Ammo.ToString();
+    }
+
+    private void RefreshHealth()
+    {
+        m_HealthText.text = $"{Mathf.CeilToInt(100f * m_PlayerHealth.Health / m_PlayerHealth.MaxHealth)}%";
     }
 
     private void OnShot()

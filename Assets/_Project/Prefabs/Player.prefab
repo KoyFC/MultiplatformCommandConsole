@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 6132834346244317403}
   - component: {fileID: 3398210653502096244}
   - component: {fileID: 6672518346982620747}
+  - component: {fileID: 5589406853189651958}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -172,7 +173,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c8d40f1a8eef601d9200899e0cffc75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAmmo
-  m_PickupPrefab: {fileID: 6491037470650356281, guid: 0dcdb18bfab9f6c69a52cc598b003192, type: 3}
   m_Ammo: 50
   m_MaxAmmo: 200
 --- !u!114 &6672518346982620747
@@ -190,6 +190,20 @@ MonoBehaviour:
   m_FireInterval: 0.1
   m_Range: 100
   m_ShotRadius: 0.1
+--- !u!114 &5589406853189651958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 375900270967444093}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 888f2e29946bf8c8e8bc9bb7b8c9a50a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  m_MaxHealth: 100
+  m_InvulnerableTime: 0.5
 --- !u!1 &618234193831000400
 GameObject:
   m_ObjectHideFlags: 0
@@ -1309,10 +1323,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoomHud
   m_PlayerDoomMode: {fileID: 6132834346244317403}
   m_PlayerAmmo: {fileID: 3398210653502096244}
+  m_PlayerHealth: {fileID: 5589406853189651958}
   m_PlayerGun: {fileID: 6672518346982620747}
   m_CharacterController: {fileID: 8597262233972492253}
   m_CanvasGroup: {fileID: 523454329133614045}
   m_AmmoText: {fileID: 4166796925811718879}
+  m_HealthText: {fileID: 3521044388446099878}
   m_WeaponImage: {fileID: 7874555480528243083}
   m_WeaponFrames:
   - {fileID: 21300000, guid: b82db24b3e424b76d992d5658dc23e4a, type: 3}
