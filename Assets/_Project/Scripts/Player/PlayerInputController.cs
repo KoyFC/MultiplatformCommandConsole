@@ -10,6 +10,9 @@ public class PlayerInputController : MonoBehaviour
     public Vector2 MoveInput { get; private set; }
     public event Action<Vector2> OnMoveInputChanged;
 
+    [SerializeField] private InputActionReference m_AttackActionReference;
+    public event Action OnAttackInput;
+
     private void OnEnable()
     {
         TryEnableInput();
@@ -27,6 +30,7 @@ public class PlayerInputController : MonoBehaviour
         if (m_InputActive) return;
 
         SetActionEnabled(m_MoveActionReference, true, OnMovePerformed, OnMoveCanceled);
+        SetActionEnabled(m_AttackActionReference, true, OnAttackPerformed);
 
         m_InputActive = true;
     }
@@ -36,6 +40,7 @@ public class PlayerInputController : MonoBehaviour
         if (!m_InputActive) return;
 
         SetActionEnabled(m_MoveActionReference, false, OnMovePerformed, OnMoveCanceled);
+        SetActionEnabled(m_AttackActionReference, false, OnAttackPerformed);
 
         m_InputActive = false;
 
@@ -82,6 +87,11 @@ public class PlayerInputController : MonoBehaviour
     {
         MoveInput = Vector2.zero;
         OnMoveInputChanged?.Invoke(MoveInput);
+    }
+
+    private void OnAttackPerformed(InputAction.CallbackContext context)
+    {
+        OnAttackInput?.Invoke();
     }
 
     // Typing in the console shouldn't move the player
