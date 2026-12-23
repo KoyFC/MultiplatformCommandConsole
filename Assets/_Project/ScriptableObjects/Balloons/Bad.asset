@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 311b1aa09918c7214a78e4a92f3e2d01, type: 3}
+  m_Name: Bad
+  m_EditorClassIdentifier: Assembly-CSharp::BalloonTypeSO
+  m_Prefab: {fileID: 7954645710880078811, guid: a3ab3ae90215e6a59933671b556927b8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Health: 150
+  m_Speed: 0.6
+  m_Damage: 80
+  m_Children:
+  - Type: {fileID: 11400000, guid: 45ec66369931a323cb6ccdd264cc763d, type: 2}
+    Count: 2
