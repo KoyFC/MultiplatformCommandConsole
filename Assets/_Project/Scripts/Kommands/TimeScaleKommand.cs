@@ -7,7 +7,7 @@ public static class TimeScaleKommand
     [Kommand("timescale")]
     private static void TimeScale(KommandContext context)
     {
-        if (!context.TryGet("scale", out float scale))
+        if (!context.TryGet(TimeScaleParameters.Scale, out float scale))
         {
             context.Reply($"Time scale is {Time.timeScale}.");
             return;

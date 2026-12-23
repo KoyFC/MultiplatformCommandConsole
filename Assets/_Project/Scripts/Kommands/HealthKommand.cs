@@ -9,7 +9,7 @@ public static class HealthKommand
             return;
         }
 
-        if (!context.TryGet("amount", out int amount))
+        if (!context.TryGet(HealthParameters.Amount, out int amount))
         {
             context.Reply($"Health is {playerHealth.Health} of {playerHealth.MaxHealth}.");
             return;

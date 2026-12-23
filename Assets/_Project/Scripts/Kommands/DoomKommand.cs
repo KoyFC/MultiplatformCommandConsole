@@ -9,7 +9,7 @@ public static class DoomKommand
             return;
         }
 
-        if (!context.TryGet("enabled", out bool enabled))
+        if (!context.TryGet(DoomParameters.Enabled, out bool enabled))
         {
             context.Reply($"Doom mode is {(doomMode.IsActive ? "on" : "off")}.");
             return;

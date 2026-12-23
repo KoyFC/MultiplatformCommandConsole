@@ -5,8 +5,8 @@ public static class BalloonKommand
     [Kommand("balloon")]
     private static void Balloon(KommandContext context)
     {
-        string typeName = context.Get<string>("type");
-        KommandPosition position = context.Get<KommandPosition>("position"); // Its default value in the asset is ~ ~ ~5
+        string typeName = context.Get<string>(BalloonParameters.Type);
+        KommandPosition position = context.Get<KommandPosition>(BalloonParameters.Position); // Its default value in the asset is ~ ~ ~5
 
         EnemySpawner spawner = EnemySpawner.Instance;
         if (spawner == null)

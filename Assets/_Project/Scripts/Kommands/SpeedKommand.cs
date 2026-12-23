@@ -13,7 +13,7 @@ public static class SpeedKommand
             return;
         }
 
-        if (!context.TryGet("speed", out float speed))
+        if (!context.TryGet(SpeedParameters.Speed, out float speed))
         {
             context.Reply($"Speed is {playerMovement.MoveSpeed}.");
             return;

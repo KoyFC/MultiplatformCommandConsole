@@ -9,7 +9,7 @@ public static class AmmoKommand
             return;
         }
 
-        if (!context.TryGet("amount", out int amount))
+        if (!context.TryGet(AmmoParameters.Amount, out int amount))
         {
             context.Reply($"Ammo is {playerAmmo.Ammo} of {playerAmmo.MaxAmmo}.");
             return;
