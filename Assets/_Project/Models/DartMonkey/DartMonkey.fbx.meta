@@ -3,7 +3,12 @@ guid: 2f17f98e246bcbd76a51b3274b4e3486
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_DartMonkey_Body
+    second: {fileID: 2100000, guid: f179a5a81a6c14809bb80bcf4ee06110, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
