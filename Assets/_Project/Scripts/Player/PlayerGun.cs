@@ -39,12 +39,14 @@ public class PlayerGun : MonoBehaviour
     // The view can't tilt, so the shot covers everything from the feet to the eyes, like Doom's vertical auto-aim
     private void Shoot()
     {
-        Vector3 top = Camera.main.transform.position;
+        // Not the camera position, while it blends into doom mode it is behind the player, who would shoot themselves
+        Vector3 top = transform.position;
+        top.y = Mathf.Min(Camera.main.transform.position.y, m_CharacterController.bounds.max.y);
         Vector3 bottom = top;
         bottom.y = m_CharacterController.bounds.min.y + m_ShotRadius + GROUND_CLEARANCE;
 
         if (Physics.CapsuleCast(bottom, top, m_ShotRadius, transform.forward, out RaycastHit hit, m_Range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            m_PlayerAmmo.TryKill(hit.collider);
+            hit.collider.GetComponentInParent<IDamageable>()?.TakeDamage(1);
 
         OnShot?.Invoke();
     }
