@@ -8,10 +8,12 @@ public class PlayerAmmo : MonoBehaviour
 
     public int Ammo => m_Ammo;
     public int MaxAmmo => m_MaxAmmo;
+    public bool IsInfinite { get; set; }
     public event Action OnAmmoChanged;
 
     public bool TryUse()
     {
+        if (IsInfinite) return true;
         if (m_Ammo <= 0) return false;
 
         SetAmmo(m_Ammo - 1);

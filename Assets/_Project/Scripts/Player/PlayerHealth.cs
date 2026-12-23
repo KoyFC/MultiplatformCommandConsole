@@ -11,6 +11,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public int MaxHealth => m_MaxHealth;
     public int Health { get; private set; }
+    public bool IsInvincible { get; set; }
     public event Action OnHealthChanged;
 
     private void Awake()
@@ -20,7 +21,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(int amount)
     {
-        if (Health <= 0 || Time.time < m_VulnerableTime) return;
+        if (IsInvincible || Health <= 0 || Time.time < m_VulnerableTime) return;
 
         m_VulnerableTime = Time.time + m_InvulnerableTime;
         SetHealth(Health - amount);

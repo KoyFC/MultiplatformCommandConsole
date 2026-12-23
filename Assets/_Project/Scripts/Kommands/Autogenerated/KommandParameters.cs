@@ -21,6 +21,11 @@ public static class EchoParameters
     public const string Message = "message";
 }
 
+public static class GodModeParameters
+{
+    public const string Enabled = "enabled";
+}
+
 public static class HealthParameters
 {
     public const string Amount = "amount";
