@@ -46,6 +46,8 @@ Material:
     - _Cutoff: 0.5
     - _Metallic: 0
     - _Smoothness: 0.4
+    - _StencilFail: 0
+    - _StencilRef: 3
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
