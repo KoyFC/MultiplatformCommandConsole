@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody), typeof(Collider))]
@@ -19,9 +20,16 @@ public class DartProjectile : MonoBehaviour
 
     public void Launch(Collider thrower)
     {
+        // A reused dart may still be stuck from its last throw
+        m_HasHit = false;
+        m_Collider.enabled = true;
+        m_Rigidbody.isKinematic = false;
+        m_Rigidbody.angularVelocity = Vector3.zero;
+
+        // After enabling the collider, which forgets the ignored ones when disabled
         Physics.IgnoreCollision(m_Collider, thrower);
         m_Rigidbody.linearVelocity = transform.forward * m_Speed;
-        Destroy(gameObject, m_Lifetime);
+        StartCoroutine(ReleaseAfter(m_Lifetime));
     }
 
     // The tip follows the arc
@@ -41,13 +49,21 @@ public class DartProjectile : MonoBehaviour
         if (target != null)
         {
             target.TakeDamage(1);
-            Destroy(gameObject);
+            PrefabPool.Release(this);
             return;
         }
 
         // Stays stuck in the ground or the wall for a while
         m_Collider.enabled = false;
         m_Rigidbody.isKinematic = true;
-        Destroy(gameObject, m_StuckLifetime);
+        StopAllCoroutines();
+        StartCoroutine(ReleaseAfter(m_StuckLifetime));
+    }
+
+    // Deactivating the dart also stops this, so an old timer can't release a reused one
+    private IEnumerator ReleaseAfter(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        PrefabPool.Release(this);
     }
 }

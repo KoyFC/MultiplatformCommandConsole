@@ -104,8 +104,7 @@ public class PlayerAttack : MonoBehaviour
         Vector3 direction = transform.position + m_AimDirection * m_CurrentAimDistance - origin;
         direction.y = 0f;
 
-        // TODO: Use a pool for the projectiles instead of Instantiate and Destroy
-        DartProjectile dart = Instantiate(m_DartPrefab, origin, Quaternion.LookRotation(direction));
+        DartProjectile dart = PrefabPool.Get(m_DartPrefab, origin, Quaternion.LookRotation(direction));
         dart.Launch(m_CharacterController);
 
         m_HeldDart.SetActive(false);
