@@ -1,3 +1,4 @@
+using System;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -20,6 +21,7 @@ public class PlayerDoomMode : MonoBehaviour
 
     public bool IsActive { get; private set; }
     public bool IsConsoleOpen => m_IsConsoleOpen;
+    public event Action<bool> OnActiveChanged;
 
     private void Awake()
     {
@@ -69,6 +71,7 @@ public class PlayerDoomMode : MonoBehaviour
         }
 
         UpdateCursor();
+        OnActiveChanged?.Invoke(active);
     }
 
     private void OnKommandConsoleOpenChanged(bool open)
