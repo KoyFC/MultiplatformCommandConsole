@@ -12,7 +12,6 @@ public class PlayerAnimator : MonoBehaviour
 
     private void Awake() => m_CharacterController = GetComponent<CharacterController>();
 
-    // The real velocity instead of the input, so the monkey doesn't run in place against a wall
     private void LateUpdate()
     {
         Vector3 velocity = m_CharacterController.velocity;

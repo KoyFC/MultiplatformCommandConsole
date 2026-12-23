@@ -7,7 +7,8 @@ public class PlayerMovement : MonoBehaviour
     private PlayerInputController m_PlayerInputController;
 
     [SerializeField] private float m_MoveSpeed = 5f;
-    [SerializeField] private float m_Gravity = 2f; // Constant fall speed, it doesn't accelerate
+    [SerializeField] private float m_TurnSpeed = 720f; // Degrees per second
+    [SerializeField] private float m_Gravity = 2f; // Constant, not acceleration
 
     public float MoveSpeed
     {
@@ -31,10 +32,10 @@ public class PlayerMovement : MonoBehaviour
         Vector3 velocity = moveDirection * m_MoveSpeed + Vector3.down * m_Gravity;
         m_CharacterController.Move(velocity * Time.deltaTime);
 
-        // Face the direction of movement if there is any input
         if (moveDirection.sqrMagnitude > 0f)
         {
-            transform.forward = moveDirection.normalized;
+            Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, m_TurnSpeed * Time.deltaTime);
         }
     }
 }
