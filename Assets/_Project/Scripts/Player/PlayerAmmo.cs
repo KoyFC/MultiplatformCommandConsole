@@ -7,20 +7,25 @@ public class PlayerAmmo : MonoBehaviour
     [SerializeField, Min(1)] private int m_MaxAmmo = 200;
 
     public int Ammo => m_Ammo;
+    public int MaxAmmo => m_MaxAmmo;
     public event Action OnAmmoChanged;
 
     public bool TryUse()
     {
         if (m_Ammo <= 0) return false;
 
-        m_Ammo--;
-        OnAmmoChanged?.Invoke();
+        SetAmmo(m_Ammo - 1);
         return true;
     }
 
     public void Add(int amount)
     {
-        m_Ammo = Mathf.Min(m_Ammo + amount, m_MaxAmmo);
+        SetAmmo(m_Ammo + amount);
+    }
+
+    public void SetAmmo(int ammo)
+    {
+        m_Ammo = Mathf.Clamp(ammo, 0, m_MaxAmmo);
         OnAmmoChanged?.Invoke();
     }
 }

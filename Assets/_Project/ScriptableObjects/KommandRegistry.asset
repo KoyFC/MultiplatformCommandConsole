@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: KommandRegistry
   m_EditorClassIdentifier: Assembly-CSharp::KommandRegistrySO
   m_Definitions:
+  - {fileID: 11400000, guid: 536c30d73e6293cd88824e0264da1e71, type: 2}
   - {fileID: 11400000, guid: 2e86113e29ed17f08a8bb2dfac3a391f, type: 2}
   - {fileID: 11400000, guid: 9569abe5a8f67796c8fc4a0af045af7f, type: 2}
   - {fileID: 11400000, guid: 546bff854bf794d7da315aec4d45de5e, type: 2}

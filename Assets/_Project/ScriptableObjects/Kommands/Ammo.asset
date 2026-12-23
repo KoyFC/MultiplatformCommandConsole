@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 584f987d078639c53aec7ee4b46b5140, type: 3}
+  m_Name: Ammo
+  m_EditorClassIdentifier: Assembly-CSharp::KommandDefinitionSO
+  m_PrimaryName: ammo
+  m_Aliases: []
+  m_Description: Shows or changes the player's ammo.
+  m_Parameters:
+  - m_Name: amount
+    m_Type: 0
+    m_IsOptional: 1
+    m_DefaultValue: 
+    m_Description: New ammo. Leave it out to see the current one.
