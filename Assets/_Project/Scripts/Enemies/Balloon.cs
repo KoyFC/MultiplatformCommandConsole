@@ -38,7 +38,7 @@ public class Balloon : MonoBehaviour, IDamageable
 
     public void TakeDamage(int amount)
     {
-        // Destroy waits until the end of the frame, and a second hit would pop it again
+        // Two hits in the same physics step would pop it twice
         if (m_Health <= 0) return;
 
         m_Health -= amount;
@@ -49,21 +49,11 @@ public class Balloon : MonoBehaviour, IDamageable
     private void Pop(int extraDamage)
     {
         List<BalloonTypeSO> children = GetChildren();
+        if (children.Count == 0) m_AmmoDrop.TryDrop();
 
         // A child with the same prefab takes over this object instead of replacing it
         BalloonTypeSO successor = children.Find(child => child.Prefab == m_Type.Prefab);
-        if (successor != null)
-        {
-            children.Remove(successor);
-        }
-        else
-        {
-            if (children.Count == 0) m_AmmoDrop.TryDrop();
-
-            // Its collider would push the children away
-            gameObject.SetActive(false);
-            Destroy(gameObject);
-        }
+        if (successor != null) children.Remove(successor);
 
         for (int i = 0; i < children.Count; i++)
         {
@@ -71,7 +61,13 @@ public class Balloon : MonoBehaviour, IDamageable
             children[i].Spawn(transform.position + offset).TakeDamage(extraDamage);
         }
 
-        if (successor == null) return;
+        if (successor == null)
+        {
+            // After the children, or one of them could reuse this object while it still pops
+            PrefabPool.Release(this);
+            return;
+        }
+
         SetType(successor);
         TakeDamage(extraDamage);
     }

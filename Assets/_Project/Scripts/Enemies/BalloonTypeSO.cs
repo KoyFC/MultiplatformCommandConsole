@@ -29,7 +29,7 @@ public class BalloonTypeSO : ScriptableObject
 
     public Balloon Spawn(Vector3 position)
     {
-        Balloon balloon = Instantiate(m_Prefab, position, Quaternion.identity);
+        Balloon balloon = PrefabPool.Get(m_Prefab, position, Quaternion.identity);
         balloon.SetType(this);
         return balloon;
     }

@@ -27,6 +27,13 @@ public class EnemyChase : MonoBehaviour
         m_Rigidbody = GetComponent<Rigidbody>();
     }
 
+    // A reused enemy could still be in the middle of a jump
+    private void OnEnable()
+    {
+        m_NextDamageTime = 0f;
+        m_JumpEndTime = 0f;
+    }
+
     // Not in Awake, the player may not be registered yet
     private void Start()
     {
