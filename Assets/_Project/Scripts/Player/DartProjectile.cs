@@ -9,6 +9,7 @@ public class DartProjectile : MonoBehaviour
 
     private Rigidbody m_Rigidbody;
     private Collider m_Collider;
+    private PlayerAmmo m_PlayerAmmo;
     private bool m_HasHit;
 
     private void Awake()
@@ -20,6 +21,7 @@ public class DartProjectile : MonoBehaviour
     public void Launch(Collider thrower)
     {
         Physics.IgnoreCollision(m_Collider, thrower);
+        m_PlayerAmmo = thrower.GetComponent<PlayerAmmo>();
         m_Rigidbody.linearVelocity = transform.forward * m_Speed;
         Destroy(gameObject, m_Lifetime);
     }
@@ -37,10 +39,8 @@ public class DartProjectile : MonoBehaviour
         if (m_HasHit) return;
         m_HasHit = true;
 
-        KommandEntity entity = collision.collider.GetComponentInParent<KommandEntity>();
-        if (entity != null && !entity.IsPlayer)
+        if (m_PlayerAmmo.TryKill(collision.collider))
         {
-            Destroy(entity.gameObject);
             Destroy(gameObject);
             return;
         }

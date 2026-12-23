@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 1601182829638610456}
   - component: {fileID: 7950618200095590690}
   - component: {fileID: 6132834346244317403}
+  - component: {fileID: 3398210653502096244}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -156,6 +157,21 @@ MonoBehaviour:
   m_Model: {fileID: 5625266701675373838}
   m_MouseSensitivity: 0.15
   m_StickSensitivity: 180
+--- !u!114 &3398210653502096244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 375900270967444093}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c8d40f1a8eef601d9200899e0cffc75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAmmo
+  m_PickupPrefab: {fileID: 6491037470650356281, guid: 0dcdb18bfab9f6c69a52cc598b003192, type: 3}
+  m_Ammo: 50
+  m_MaxAmmo: 200
 --- !u!1 &3616259826624288000
 GameObject:
   m_ObjectHideFlags: 0
