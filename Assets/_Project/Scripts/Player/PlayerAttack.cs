@@ -1,10 +1,15 @@
 using System.Collections;
 using UnityEngine;
 
-[RequireComponent(typeof(CharacterController), typeof(PlayerInputController))]
+[RequireComponent(typeof(CharacterController), typeof(PlayerInputController), typeof(PlayerMovement))]
+[RequireComponent(typeof(PlayerDoomMode))]
 public class PlayerAttack : MonoBehaviour
 {
+    private enum AimSource { Facing, Cursor, Stick }
+
     private static readonly int THROW_HASH = Animator.StringToHash("Throw");
+    private const float STICK_DEADZONE = 0.5f;
+    private const float MIN_AIM_DISTANCE = 1.5f; // Closer, the dart would leave the hand sideways
 
     [SerializeField] private Animator m_Animator;
     [SerializeField] private DartProjectile m_DartPrefab;
@@ -19,42 +24,73 @@ public class PlayerAttack : MonoBehaviour
 
     private CharacterController m_CharacterController;
     private PlayerInputController m_PlayerInputController;
+    private PlayerMovement m_PlayerMovement;
+    private PlayerDoomMode m_PlayerDoomMode;
     private bool m_IsAttacking;
+
+    private AimSource m_AimSource;
+    private Vector3 m_AimDirection;
+    private float m_CurrentAimDistance;
+    private bool m_IsAiming;
+
+    private bool IsStickPushed => !m_PlayerInputController.IsLookFromPointer
+        && m_PlayerInputController.LookInput.sqrMagnitude > STICK_DEADZONE * STICK_DEADZONE;
 
     private void Awake()
     {
         m_CharacterController = GetComponent<CharacterController>();
         m_PlayerInputController = GetComponent<PlayerInputController>();
+        m_PlayerMovement = GetComponent<PlayerMovement>();
+        m_PlayerDoomMode = GetComponent<PlayerDoomMode>();
     }
 
     private void OnEnable()
     {
-        m_PlayerInputController.OnAttackInput += TryAttack;
+        m_PlayerInputController.OnAttackInput += OnAttackInput;
     }
 
     private void OnDisable()
     {
-        m_PlayerInputController.OnAttackInput -= TryAttack;
+        m_PlayerInputController.OnAttackInput -= OnAttackInput;
 
         StopAllCoroutines();
         m_HeldDart.SetActive(true);
         m_IsAttacking = false;
+        StopAiming();
     }
 
-    private void TryAttack()
+    private void Update()
+    {
+        if (!m_PlayerDoomMode.IsActive && IsStickPushed) TryAttack(AimSource.Stick);
+
+        if (m_IsAiming) UpdateAim();
+    }
+
+    private void OnAttackInput(bool usesCursor)
+    {
+        TryAttack(usesCursor ? AimSource.Cursor : AimSource.Facing);
+    }
+
+    private void TryAttack(AimSource aimSource)
     {
         if (m_IsAttacking) return;
 
+        m_AimSource = aimSource;
+        m_AimDirection = transform.forward;
+        m_CurrentAimDistance = m_AimDistance;
         StartCoroutine(Attack());
     }
 
     private IEnumerator Attack()
     {
         m_IsAttacking = true;
+        m_IsAiming = true;
+        UpdateAim();
         m_Animator.SetTrigger(THROW_HASH);
 
         yield return new WaitForSeconds(m_ReleaseDelay);
         ReleaseDart();
+        StopAiming();
 
         yield return new WaitForSeconds(m_Cooldown - m_ReleaseDelay);
         m_HeldDart.SetActive(true);
@@ -64,7 +100,7 @@ public class PlayerAttack : MonoBehaviour
     private void ReleaseDart()
     {
         Vector3 origin = m_HeldDart.transform.position;
-        Vector3 direction = transform.position + transform.forward * m_AimDistance - origin;
+        Vector3 direction = transform.position + m_AimDirection * m_CurrentAimDistance - origin;
         direction.y = 0f;
 
         // TODO: Use a pool for the projectiles instead of Instantiate and Destroy
@@ -72,5 +108,49 @@ public class PlayerAttack : MonoBehaviour
         dart.Launch(m_CharacterController);
 
         m_HeldDart.SetActive(false);
+    }
+
+    private void UpdateAim()
+    {
+        if (m_PlayerDoomMode.IsActive || m_AimSource == AimSource.Facing)
+        {
+            m_AimDirection = transform.forward;
+            m_CurrentAimDistance = m_AimDistance;
+            m_PlayerMovement.FacingOverride = null;
+            return;
+        }
+
+        if (m_AimSource == AimSource.Cursor) AimAtCursor();
+        else if (IsStickPushed) AimWithStick();
+
+        m_PlayerMovement.FacingOverride = m_AimDirection;
+    }
+
+    private void AimAtCursor()
+    {
+        // Not at 0, tp can change the player's height
+        Plane ground = new Plane(Vector3.up, m_CharacterController.bounds.min);
+        Ray ray = Camera.main.ScreenPointToRay(m_PlayerInputController.PointerPosition);
+        if (!ground.Raycast(ray, out float distance)) return;
+
+        Vector3 offset = ray.GetPoint(distance) - transform.position;
+        offset.y = 0f;
+        if (offset.sqrMagnitude < 0.01f) return;
+
+        m_AimDirection = offset.normalized;
+        m_CurrentAimDistance = Mathf.Max(offset.magnitude, MIN_AIM_DISTANCE);
+    }
+
+    private void AimWithStick()
+    {
+        Vector2 look = m_PlayerInputController.LookInput;
+        Quaternion viewRotation = Quaternion.Euler(0f, Camera.main.transform.eulerAngles.y, 0f);
+        m_AimDirection = viewRotation * new Vector3(look.x, 0f, look.y).normalized;
+    }
+
+    private void StopAiming()
+    {
+        m_IsAiming = false;
+        m_PlayerMovement.FacingOverride = null;
     }
 }

@@ -11,7 +11,12 @@ public class PlayerInputController : MonoBehaviour
     public event Action<Vector2> OnMoveInputChanged;
 
     [SerializeField] private InputActionReference m_AttackActionReference;
-    public event Action OnAttackInput;
+    public event Action<bool> OnAttackInput; // usesCursor
+
+    [SerializeField] private InputActionReference m_LookActionReference;
+    public Vector2 LookInput => m_InputActive ? m_LookActionReference.action.ReadValue<Vector2>() : Vector2.zero;
+    public bool IsLookFromPointer => m_LookActionReference.action.activeControl?.device is Pointer;
+    public Vector2 PointerPosition => Pointer.current != null ? Pointer.current.position.ReadValue() : Vector2.zero;
 
     private void OnEnable()
     {
@@ -31,6 +36,7 @@ public class PlayerInputController : MonoBehaviour
 
         SetActionEnabled(m_MoveActionReference, true, OnMovePerformed, OnMoveCanceled);
         SetActionEnabled(m_AttackActionReference, true, OnAttackPerformed);
+        SetActionEnabled(m_LookActionReference, true);
 
         m_InputActive = true;
     }
@@ -41,6 +47,7 @@ public class PlayerInputController : MonoBehaviour
 
         SetActionEnabled(m_MoveActionReference, false, OnMovePerformed, OnMoveCanceled);
         SetActionEnabled(m_AttackActionReference, false, OnAttackPerformed);
+        SetActionEnabled(m_LookActionReference, false);
 
         m_InputActive = false;
 
@@ -91,7 +98,7 @@ public class PlayerInputController : MonoBehaviour
 
     private void OnAttackPerformed(InputAction.CallbackContext context)
     {
-        OnAttackInput?.Invoke();
+        OnAttackInput?.Invoke(context.control.device is Pointer or Keyboard);
     }
 
     // Typing in the console shouldn't move the player
