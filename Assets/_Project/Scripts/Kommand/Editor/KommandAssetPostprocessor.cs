@@ -65,7 +65,7 @@ public sealed class KommandAssetPostprocessor : AssetPostprocessor
         return true;
     }
 
-    private static IEnumerable<T> FindAssets<T>() where T : Object
+    internal static IEnumerable<T> FindAssets<T>() where T : Object
     {
         return AssetDatabase.FindAssets($"t:{typeof(T).Name}")
             .Select(AssetDatabase.GUIDToAssetPath)

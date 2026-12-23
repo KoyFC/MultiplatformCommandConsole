@@ -59,4 +59,5 @@ For now all of Kommand lives in `Assets/_Project`. Before exporting it as a `.un
 - Move the Kommand scripts out of `Assets/_Project/Scripts/Kommand` into their own folder (`Assets/Kommand/Runtime` and `Assets/Kommand/Editor`).
 - Add the `Kommand.Runtime` and `Kommand.Editor` assembly definitions.
 - Change the default registry path (`DEFAULT_REGISTRY_PATH` in `KommandAssetPostprocessor`) so the registry is created outside `_Project`, in the user's `Assets` folder (UPM packages are read-only).
+- Change the output path of the generated parameter names (`OUTPUT_PATH` in `KommandParametersGenerator`) for the same reason.
 - Keep the game's example commands (`Echo`, `TimeScale`) out of the package, but include the built-in ones (`Kommand/Builtin`: `help`, `clear`).
