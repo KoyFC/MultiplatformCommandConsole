@@ -8,7 +8,7 @@ public static class BalloonKommand
         string typeName = context.Get<string>("type");
         KommandPosition position = context.Get<KommandPosition>("position"); // Its default value in the asset is ~ ~ ~5
 
-        EnemySpawner spawner = Object.FindAnyObjectByType<EnemySpawner>();
+        EnemySpawner spawner = EnemySpawner.Instance;
         if (spawner == null)
         {
             context.Error("The scene has no EnemySpawner.");
