@@ -95,6 +95,10 @@ MonoBehaviour:
   m_DamageInterval: 1
   m_ContactDistance: 0.75
   m_HoverHeight: 0.9
+  m_TiltsWithCamera: 1
+  m_JumpDistance: 6
+  m_JumpHeight: 1.5
+  m_JumpDuration: 0.7
 --- !u!135 &6321587926513191463
 SphereCollider:
   m_ObjectHideFlags: 0
