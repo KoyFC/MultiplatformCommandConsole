@@ -36701,6 +36701,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab92c1aa91cfad53aa84f15dfb625917, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLevel
+--- !u!114 &1875509954 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6132834346244317403, guid: 58f8a51f2d833f666bf9983ea62486a9, type: 3}
+  m_PrefabInstance: {fileID: 4484181814854949547}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9543415e72c4ae97ba993f265acdcbf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDoomMode
 --- !u!1001 &1882962078
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -38843,6 +38854,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2005694243}
+  - component: {fileID: 2005694244}
   m_Layer: 0
   m_Name: Map
   m_TagString: Untagged
@@ -38869,6 +38881,20 @@ Transform:
   - {fileID: 1333960247}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2005694244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2005694242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d16651238f201fe8ba45a94038f7b429, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapBatcher
+  m_Material: {fileID: 2100000, guid: 8f8d8bf94d8192f938fb3592ca72595a, type: 2}
+  m_PlayerDoomMode: {fileID: 1875509954}
 --- !u!1001 &2008984591
 PrefabInstance:
   m_ObjectHideFlags: 0
