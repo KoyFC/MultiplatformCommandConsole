@@ -3,7 +3,7 @@ using System.Text;
 
 public static class KommandTokenizer
 {
-    // "quoted text" and @e[tag=Enemy, name=Zombie] are single tokens.
+    // "quoted text" and @e[tag=Enemy, name=Red] are single tokens.
     public static bool TryTokenize(string input, out Queue<string> tokens, out string errorMessage)
     {
         tokens = new Queue<string>();

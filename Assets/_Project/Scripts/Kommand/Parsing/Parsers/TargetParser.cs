@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 // @s (executor), @p (nearest player), @r (random player), @a (all players), @e (all entities) or an entity name
-// Optional filters: @e[tag=Enemy,name!=Zombie]
+// Optional filters: @e[tag=Enemy,name!=Red]
 public sealed class TargetParser : IArgumentParser, IArgumentSuggester
 {
     private static readonly string[] SELECTORS = { "@a", "@e", "@p", "@r", "@s" };

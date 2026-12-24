@@ -15,10 +15,10 @@ public static class KommandParametersGenerator
     private const string AUTO_GENERATE_KEY = "Kommand.AutoGenerateParameters";
 
     // Saved per machine, not in the project
-    private static bool AutoGenerate
+    internal static bool AutoGenerate
     {
         get => EditorPrefs.GetBool(AUTO_GENERATE_KEY, true);
-        set => EditorPrefs.SetBool(AUTO_GENERATE_KEY, value);
+        private set => EditorPrefs.SetBool(AUTO_GENERATE_KEY, value);
     }
 
     [InitializeOnLoadMethod]
@@ -50,21 +50,25 @@ public static class KommandParametersGenerator
     }
 
     [MenuItem("Tools/Kommand/Generate Parameters")]
-    private static void Generate()
+    internal static void Generate()
     {
-        WriteFile();
+        // Importing the same code would also reload the domain
+        if (!WriteFile()) return;
+
         AssetDatabase.ImportAsset(OUTPUT_PATH);
     }
 
-    private static void WriteFile()
+    // Returns false if the code was already up to date
+    private static bool WriteFile()
     {
         string code = GetCode();
 
         // Rewriting the same code would cause a recompile. Git may have changed the line endings on Windows
-        if (File.Exists(OUTPUT_PATH) && File.ReadAllText(OUTPUT_PATH).Replace("\r\n", "\n") == code) return;
+        if (File.Exists(OUTPUT_PATH) && File.ReadAllText(OUTPUT_PATH).Replace("\r\n", "\n") == code) return false;
 
         Directory.CreateDirectory(Path.GetDirectoryName(OUTPUT_PATH));
         WriteAtomically(code);
+        return true;
     }
 
     private static void WriteAtomically(string code)

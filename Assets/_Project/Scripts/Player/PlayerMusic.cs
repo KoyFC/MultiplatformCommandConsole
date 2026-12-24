@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[RequireComponent(typeof(PlayerDoomMode))]
 public class PlayerMusic : MonoBehaviour
 {
     [SerializeField] private AudioSource m_NormalMusic; // Plays on awake
@@ -10,7 +9,7 @@ public class PlayerMusic : MonoBehaviour
 
     private void Awake()
     {
-        m_PlayerDoomMode = GetComponent<PlayerDoomMode>();
+        m_PlayerDoomMode = GetComponentInParent<PlayerDoomMode>();
     }
 
     private void OnEnable()
