@@ -8,6 +8,8 @@ public class PlayerLevel : MonoBehaviour
     [SerializeField, Min(1)] private int m_BaseXpCost = 10;
     [SerializeField, Min(0)] private int m_XpCostPerLevel = 5;
     [SerializeField, Min(0f)] private float m_FireRateStep = 0.1f;
+    [Tooltip("Throwing darts is slower than the gun, so it improves faster.")]
+    [SerializeField, Min(0f)] private float m_ThrowRateStep = 0.3f;
     [SerializeField, Min(0)] private int m_MaxFireRateSteps = 20;
 
     public int Level { get; private set; } = 1;
@@ -16,6 +18,7 @@ public class PlayerLevel : MonoBehaviour
 
     public int Damage { get; private set; } = 1;
     public float FireRateMultiplier { get; private set; } = 1f;
+    public float ThrowRateMultiplier { get; private set; } = 1f;
 
     public event Action OnChanged;
     public event Action OnLevelUp;
@@ -66,6 +69,9 @@ public class PlayerLevel : MonoBehaviour
     {
         int oddLevels = (Level - 1) / 2;
         Damage = 1 + Level / 2 + Mathf.Max(0, oddLevels - m_MaxFireRateSteps);
-        FireRateMultiplier = 1f + m_FireRateStep * Mathf.Min(oddLevels, m_MaxFireRateSteps);
+
+        int fireRateSteps = Mathf.Min(oddLevels, m_MaxFireRateSteps);
+        FireRateMultiplier = 1f + m_FireRateStep * fireRateSteps;
+        ThrowRateMultiplier = 1f + m_ThrowRateStep * fireRateSteps;
     }
 }

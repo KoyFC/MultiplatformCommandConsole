@@ -91,15 +91,15 @@ public class PlayerAttack : MonoBehaviour
         m_IsAiming = true;
         UpdateAim();
         // Read once, so a throw doesn't change its pace halfway through
-        float fireRate = m_PlayerLevel.FireRateMultiplier;
-        m_Animator.SetFloat(THROW_SPEED_HASH, fireRate);
+        float throwRate = m_PlayerLevel.ThrowRateMultiplier;
+        m_Animator.SetFloat(THROW_SPEED_HASH, throwRate);
         m_Animator.SetTrigger(THROW_HASH);
 
-        yield return new WaitForSeconds(m_ReleaseDelay / fireRate);
+        yield return new WaitForSeconds(m_ReleaseDelay / throwRate);
         ReleaseDart();
         StopAiming();
 
-        yield return new WaitForSeconds((m_Cooldown - m_ReleaseDelay) / fireRate);
+        yield return new WaitForSeconds((m_Cooldown - m_ReleaseDelay) / throwRate);
         m_HeldDart.SetActive(true);
         m_IsAttacking = false;
     }
