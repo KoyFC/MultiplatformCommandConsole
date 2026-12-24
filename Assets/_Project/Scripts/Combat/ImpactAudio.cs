@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public enum ImpactSound { Pop, BlimpHit, DartStick, Punch, EnergyWave, Parry }
+public enum ImpactSound { Pop, BlimpHit, DartStick, Punch, EnergyWave, Parry, Hurt }
 
 [RequireComponent(typeof(AudioSource))]
 public class ImpactAudio : Singleton<ImpactAudio>

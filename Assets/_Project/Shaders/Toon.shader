@@ -1,4 +1,4 @@
-// Two flat tones and an outline around the silhouette, with a color per renderer set with MeshRenderer.SetShaderUserValue
+// Two flat tones and an outline around the silhouette, with a color and an alpha per renderer set with MeshRenderer.SetShaderUserValue
 Shader "Toon"
 {
     Properties
@@ -40,12 +40,21 @@ Shader "Toon"
             float3 normalWS : TEXCOORD0;
             float2 uv : TEXCOORD1;
         };
+
+        // The high byte of the user value. 0 means that nothing was set
+        half GetRendererAlpha()
+        {
+            return unity_RendererUserValue == 0 ? 1.0 : (unity_RendererUserValue >> 24) / 255.0;
+        }
         ENDHLSL
 
         Pass
         {
             Name "Toon"
             Tags { "LightMode" = "UniversalForward" }
+            // With the MSAA of the RP assets the alpha is real transparency, with no sorting or other materials,
+            // and the stencil of each sample keeps the outline from filling the body
+            AlphaToMask On
             Stencil { Ref [_StencilRef] Pass Replace }
 
             HLSLPROGRAM
@@ -71,7 +80,7 @@ Shader "Toon"
                     color *= SRGBToLinear(half3(packedColor & 0xFF, (packedColor >> 8) & 0xFF, (packedColor >> 16) & 0xFF) / 255.0);
 
                 bool isLit = dot(normalize(input.normalWS), _MainLightPosition.xyz) > LightThreshold;
-                return half4(isLit ? color : color * ShadeStrength, 1);
+                return half4(isLit ? color : color * ShadeStrength, GetRendererAlpha());
             }
             ENDHLSL
         }
@@ -82,6 +91,7 @@ Shader "Toon"
             Name "Outline"
             Tags { "LightMode" = "UniversalForwardOnly" }
             Cull Front
+            AlphaToMask On
             Stencil { Ref [_StencilRef] Comp NotEqual Fail [_StencilFail] }
 
             HLSLPROGRAM
@@ -98,7 +108,7 @@ Shader "Toon"
 
             half4 Fragment() : SV_Target
             {
-                return OutlineColor;
+                return half4(OutlineColor.rgb, GetRendererAlpha());
             }
             ENDHLSL
         }
