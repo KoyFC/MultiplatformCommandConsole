@@ -46,7 +46,7 @@ Features beyond the requirements.
 
 ## Credits
 
-- **Dart Monkey** model and textures (`Assets/_Project/Models/DartMonkey`): from *Bloons TD 6*, property of Ninja Kiwi. Used for educational purposes only. This project is not affiliated with or endorsed by Ninja Kiwi.
+- **Dart Monkey**, **Super Monkey Fan Club** and **Super Monkey** models and textures (`Assets/_Project/Models/DartMonkey`): from *Bloons TD 6*, property of Ninja Kiwi. Used for educational purposes only. This project is not affiliated with or endorsed by Ninja Kiwi.
 - **Noto Sans** (`Assets/_Project/Fonts`): font of the HUD numbers, under the SIL Open Font License 1.1.
 - **Music** (`Assets/_Project/Audio/Music`): used for educational purposes only. This project is not affiliated with or endorsed by Ninja Kiwi or id Software.
   - `BloonsMainTheme.ogg`: main theme of *Bloons*, property of Ninja Kiwi.
