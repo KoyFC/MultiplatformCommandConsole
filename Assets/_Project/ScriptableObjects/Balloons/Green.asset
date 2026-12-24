@@ -17,6 +17,7 @@ MonoBehaviour:
   m_Health: 1
   m_Speed: 2.3
   m_Damage: 15
+  m_JumpDistance: 5
   m_Children:
   - Type: {fileID: 11400000, guid: 6885c80322dd87330a6d7cc9bab51bac, type: 2}
     Count: 1

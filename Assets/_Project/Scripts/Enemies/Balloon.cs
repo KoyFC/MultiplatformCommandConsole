@@ -50,7 +50,7 @@ public class Balloon : MonoBehaviour, IDamageable
         // Only the blimps get tougher, the other balloons stay at one hit per layer
         if (type.IsBlimp && EnemySpawner.Instance != null)
             m_Health = Mathf.CeilToInt(type.Health * EnemySpawner.Instance.HealthMultiplier);
-        m_EnemyChase.SetStats(type.Speed, type.Damage);
+        m_EnemyChase.SetStats(type.Speed, type.Damage, type.JumpDistance);
         ApplyColor();
     }
 

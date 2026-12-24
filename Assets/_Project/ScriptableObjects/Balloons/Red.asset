@@ -17,4 +17,5 @@ MonoBehaviour:
   m_Health: 1
   m_Speed: 1.5
   m_Damage: 5
+  m_JumpDistance: 3
   m_Children: []

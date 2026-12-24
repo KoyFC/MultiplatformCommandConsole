@@ -5,6 +5,7 @@ using UnityEngine;
 public class EnemyChase : MonoBehaviour
 {
     private const float HEIGHT_TOLERANCE = 0.01f;
+    private const float BASE_JUMP_DISTANCE = 6f; // The height and the duration are for this distance
 
     [SerializeField] private float m_Speed = 1f;
     [SerializeField] private int m_Damage = 40;
@@ -30,6 +31,8 @@ public class EnemyChase : MonoBehaviour
     private float m_NextDamageTime;
     private float m_JumpEndTime;
     private float m_CurrentJumpDistance;
+    private float m_CurrentJumpHeight;
+    private float m_CurrentJumpDuration;
 
     private void Awake()
     {
@@ -56,10 +59,11 @@ public class EnemyChase : MonoBehaviour
         m_Player = player.GetComponent<IDamageable>();
     }
 
-    public void SetStats(float speed, int damage)
+    public void SetStats(float speed, int damage, float jumpDistance)
     {
         m_Speed = speed;
         m_Damage = damage;
+        m_JumpDistance = jumpDistance;
     }
 
     // Takes the center, a balloon that was just spawned doesn't know the player yet
@@ -69,7 +73,9 @@ public class EnemyChase : MonoBehaviour
         offset.y = 0f;
 
         float missingDistance = minDistance - offset.magnitude;
-        if (missingDistance > 0f) Jump(missingDistance);
+        float remainingTime = m_JumpEndTime - Time.time;
+        float remainingJump = remainingTime > 0f ? m_CurrentJumpDistance * remainingTime / m_CurrentJumpDuration : 0f;
+        if (missingDistance > remainingJump) Jump(missingDistance);
     }
 
     private void FixedUpdate()
@@ -110,8 +116,11 @@ public class EnemyChase : MonoBehaviour
 
     private void Jump(float distance)
     {
+        float scale = Mathf.Max(1f, distance / BASE_JUMP_DISTANCE);
         m_CurrentJumpDistance = distance;
-        m_JumpEndTime = Time.time + m_JumpDuration;
+        m_CurrentJumpHeight = m_JumpHeight * scale;
+        m_CurrentJumpDuration = m_JumpDuration * Mathf.Sqrt(scale);
+        m_JumpEndTime = Time.time + m_CurrentJumpDuration;
         SetPushable(false);
     }
 
@@ -135,11 +144,11 @@ public class EnemyChase : MonoBehaviour
 
     private Vector3 GetJumpVelocity(Vector3 direction)
     {
-        Vector3 velocity = -direction * m_CurrentJumpDistance / m_JumpDuration;
+        Vector3 velocity = -direction * m_CurrentJumpDistance / m_CurrentJumpDuration;
 
         // Goes from 1 to -1, up in the first half and down in the second
-        float vertical = 2f * (m_JumpEndTime - Time.time) / m_JumpDuration - 1f;
-        velocity.y = vertical * 4f * m_JumpHeight / m_JumpDuration;
+        float vertical = 2f * (m_JumpEndTime - Time.time) / m_CurrentJumpDuration - 1f;
+        velocity.y = vertical * 4f * m_CurrentJumpHeight / m_CurrentJumpDuration;
         return velocity;
     }
 }
