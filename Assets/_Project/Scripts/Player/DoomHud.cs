@@ -4,7 +4,6 @@ using UnityEngine.UI;
 
 public class DoomHud : MonoBehaviour
 {
-    private const float PAUSED_ALPHA = 0.35f;
     private const float FLASH_TIME = 0.04f;
     private const float FIRING_FACE_TIME = 0.4f;
     private const float PARRIED_FACE_TIME = 0.4f;
@@ -25,7 +24,6 @@ public class DoomHud : MonoBehaviour
     [SerializeField] private CharacterController m_CharacterController;
     [SerializeField] private PlayerHurtEffect m_PlayerHurtEffect;
 
-    [SerializeField] private CanvasGroup m_CanvasGroup;
     [SerializeField] private CanvasGroup m_HandsGroup;
     [SerializeField] private TMP_Text m_AmmoText;
     [SerializeField] private TMP_Text m_HealthText;
@@ -97,7 +95,6 @@ public class DoomHud : MonoBehaviour
 
     private void Update()
     {
-        m_CanvasGroup.alpha = GamePause.IsPaused ? PAUSED_ALPHA : 1f;
         m_HandsGroup.alpha = m_PlayerHurtEffect.Alpha;
         m_MuzzleFlash.gameObject.SetActive(Time.time < m_FlashEndTime);
         MoveWeapon();

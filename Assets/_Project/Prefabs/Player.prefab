@@ -14319,7 +14319,6 @@ GameObject:
   - component: {fileID: 4874045784189335112}
   - component: {fileID: 506487122484248362}
   - component: {fileID: 6415980453819462501}
-  - component: {fileID: 523454329133614045}
   - component: {fileID: 7495555586557665129}
   m_Layer: 5
   m_Name: Doom HUD
@@ -14397,18 +14396,6 @@ MonoBehaviour:
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
   m_PresetInfoIsWorld: 0
---- !u!225 &523454329133614045
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7789331854545240473}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 0
-  m_BlocksRaycasts: 0
-  m_IgnoreParentGroups: 0
 --- !u!114 &7495555586557665129
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14428,7 +14415,6 @@ MonoBehaviour:
   m_PlayerParry: {fileID: 5611086743450881228}
   m_CharacterController: {fileID: 8597262233972492253}
   m_PlayerHurtEffect: {fileID: 439037622888156538}
-  m_CanvasGroup: {fileID: 523454329133614045}
   m_HandsGroup: {fileID: 790307322613942178}
   m_AmmoText: {fileID: 4166796925811718879}
   m_HealthText: {fileID: 3521044388446099878}
