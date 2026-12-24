@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 public sealed class BooleanParser : IArgumentParser, IArgumentSuggester
 {
-    private static readonly string[] SUGGESTIONS = { "false", "true" };
+    private static readonly string[] SUGGESTIONS = { "true", "false", "on", "off" };
 
     public bool TryParse(Queue<string> tokens, KommandContext context, out object value, out string errorMessage)
     {
@@ -12,10 +12,12 @@ public sealed class BooleanParser : IArgumentParser, IArgumentSuggester
 
         switch (token.ToLowerInvariant())
         {
+            case "on":
             case "true":
             case "1":
                 value = true;
                 return true;
+            case "off":
             case "false":
             case "0":
                 value = false;
