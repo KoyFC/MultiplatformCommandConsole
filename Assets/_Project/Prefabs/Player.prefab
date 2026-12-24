@@ -305,6 +305,7 @@ MonoBehaviour:
   m_DamageMultiplier: 5
   m_PushDistance: 6
   m_InvulnerableTime: 0.5
+  m_DoomReach: 1.5
 --- !u!114 &3638533397289412678
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13932,7 +13933,7 @@ RectTransform:
   m_GameObject: {fileID: 7231172681153834852}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.25, y: 1.25, z: 1}
+  m_LocalScale: {x: 1.6, y: 1.6, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6342608838142866317}
@@ -13941,7 +13942,7 @@ RectTransform:
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0}
+  m_Pivot: {x: 0.41, y: -0.0775}
 --- !u!222 &4978792468427520855
 CanvasRenderer:
   m_ObjectHideFlags: 0

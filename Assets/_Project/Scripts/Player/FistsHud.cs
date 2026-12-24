@@ -7,7 +7,7 @@ public class FistsHud : MonoBehaviour
     private const float PUNCH_TIME = 0.14f;
     private const float WAVE_TIME = 0.4f;
     private const float PUNCH_RISE = 14f; // More would show the cut off arm above the bar
-    private const float KICK_TIME = 0.2f;
+    private const float KICK_TIME = 0.3f;
     private const float KICK_THRUST_TIME = 0.04f;
     private const float KICK_DROP = 40f; // Only from below, above its place the cut off leg would show
 
