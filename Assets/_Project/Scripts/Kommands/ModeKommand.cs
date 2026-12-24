@@ -12,7 +12,7 @@ public static class ModeKommand
 
         if (!context.TryGet(ModeParameters.Mode, out string modeName))
         {
-            context.Reply(spawner.Mode == SpawnMode.Rounds ? $"Mode is rounds (round {spawner.Round})." : "Mode is infinite.");
+            context.Reply($"Mode is {spawner.Mode.ToString().ToLowerInvariant()} (round {spawner.Round}).");
             return;
         }
 

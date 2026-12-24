@@ -23,6 +23,7 @@ public class EnemySpawner : Singleton<EnemySpawner>
     [SerializeField] private BalloonTypeSO[] m_Types; // From easiest to hardest
     [SerializeField] private float m_SpawnInterval = 4f;
     [SerializeField] private float m_SpawnDistance = 22f;
+    [Tooltip("Seconds that each round of infinite mode lasts. Each one unlocks a harder type.")]
     [SerializeField] private float m_UnlockInterval = 40f;
     [SerializeField] private int m_MaxAlive = 20;
 
@@ -82,12 +83,21 @@ public class EnemySpawner : Singleton<EnemySpawner>
     private void StartMode(SpawnMode mode, int round)
     {
         s_Mode = mode;
-        Round = mode == SpawnMode.Rounds ? round : 0;
+        Round = round;
         m_ModeStartTime = Time.time;
         m_LapMultiplier = 1f;
         m_PendingGroups = 0;
 
-        StartCoroutine(mode == SpawnMode.Rounds ? RunRounds() : RunInfinite());
+        if (mode == SpawnMode.Rounds)
+        {
+            StartCoroutine(RunRounds());
+        }
+        else
+        {
+            StartCoroutine(RunInfinite());
+            StartCoroutine(CountInfiniteRounds());
+        }
+
         OnModeChanged?.Invoke();
     }
 
@@ -97,6 +107,17 @@ public class EnemySpawner : Singleton<EnemySpawner>
         {
             yield return new WaitForSeconds(Mathf.Max(MIN_SPAWN_INTERVAL, m_SpawnInterval / (1f + INTERVAL_GROWTH * Minutes)));
             SpawnRandom();
+        }
+    }
+
+    // These rounds advance with the time, not when all the balloons are popped
+    private IEnumerator CountInfiniteRounds()
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(m_UnlockInterval);
+            Round++;
+            OnModeChanged?.Invoke();
         }
     }
 
@@ -159,7 +180,7 @@ public class EnemySpawner : Singleton<EnemySpawner>
         if (Balloon.Active.Count >= maxAlive) return;
 
         // The nested roll makes the hardest types the rarest
-        int unlocked = Mathf.Min(1 + (int)((Time.time - m_ModeStartTime) / m_UnlockInterval), m_Types.Length);
+        int unlocked = Mathf.Min(Round, m_Types.Length);
         Spawn(m_Types[Random.Range(0, Random.Range(1, unlocked + 1))]);
     }
 

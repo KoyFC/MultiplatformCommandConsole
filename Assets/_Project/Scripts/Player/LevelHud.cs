@@ -50,6 +50,6 @@ public class LevelHud : MonoBehaviour
 
     private void RefreshMode()
     {
-        m_ModeText.text = m_Spawner.Mode == SpawnMode.Rounds ? $"ROUND {m_Spawner.Round}" : "INFINITE";
+        m_ModeText.text = $"ROUND {m_Spawner.Round}";
     }
 }
