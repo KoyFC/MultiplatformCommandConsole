@@ -6,9 +6,11 @@ public class GamePause : Singleton<GamePause>
 {
     private bool m_IsConsoleOpen;
     private bool m_IsGameOver;
+    private bool m_IsMenuOpen;
     private float m_TimeScale = 1f;
 
-    public static bool IsPaused => Instance != null && (Instance.m_IsConsoleOpen || Instance.m_IsGameOver);
+    public static bool IsPaused => Instance != null && (Instance.m_IsConsoleOpen || Instance.m_IsGameOver || Instance.m_IsMenuOpen);
+    public static bool IsMenuOpen => Instance != null && Instance.m_IsMenuOpen;
     public static event Action OnPausedChanged;
 
     // The one used while the game isn't paused
@@ -41,6 +43,12 @@ public class GamePause : Singleton<GamePause>
     public void SetGameOver(bool isGameOver)
     {
         m_IsGameOver = isGameOver;
+        Refresh();
+    }
+
+    public void SetMenuOpen(bool isMenuOpen)
+    {
+        m_IsMenuOpen = isMenuOpen;
         Refresh();
     }
 
