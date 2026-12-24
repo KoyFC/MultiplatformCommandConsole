@@ -10,6 +10,7 @@ public class PlayerDoomMode : MonoBehaviour
     [SerializeField] private CinemachineCamera m_DoomCamera;
     [SerializeField] private GameObject m_Model;
     [SerializeField] private GameObject m_Hud;
+    [SerializeField] private LayerMask m_DoomOnlyLayers;
     [Tooltip("Degrees per pixel.")]
     [SerializeField] private float m_MouseSensitivity = 0.15f;
     [Tooltip("Degrees per second.")]
@@ -27,6 +28,11 @@ public class PlayerDoomMode : MonoBehaviour
         m_Renderers = m_Model.GetComponentsInChildren<Renderer>(true);
         m_DoomCamera.gameObject.SetActive(false);
         if (m_Hud != null) m_Hud.SetActive(false);
+    }
+
+    private void Start()
+    {
+        RefreshVisibleLayers();
     }
 
     private void OnEnable()
@@ -69,7 +75,18 @@ public class PlayerDoomMode : MonoBehaviour
         }
 
         UpdateCursor();
+        RefreshVisibleLayers();
         OnActiveChanged?.Invoke(active);
+    }
+
+    private void RefreshVisibleLayers()
+    {
+        // Gone already while the scene closes
+        Camera mainCamera = Camera.main;
+        if (mainCamera == null) return;
+
+        if (IsActive) mainCamera.cullingMask |= m_DoomOnlyLayers;
+        else mainCamera.cullingMask &= ~m_DoomOnlyLayers;
     }
 
     // The doom command runs with the console open, so the cursor isn't locked until it closes
