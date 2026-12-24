@@ -20,6 +20,15 @@ public class PlayerInputController : MonoBehaviour
     [SerializeField] private InputActionReference m_BoostActionReference;
     public event Action OnBoostInput;
 
+    [SerializeField] private InputActionReference m_ParryActionReference;
+    public event Action OnParryInput;
+
+    [SerializeField] private InputActionReference m_PreviousActionReference;
+    public event Action OnPreviousInput;
+
+    [SerializeField] private InputActionReference m_NextActionReference;
+    public event Action OnNextInput;
+
     [SerializeField] private InputActionReference m_LookActionReference;
     public Vector2 LookInput => m_InputActive ? m_LookActionReference.action.ReadValue<Vector2>() : Vector2.zero;
     public bool IsLookFromPointer => m_LookActionReference.action.activeControl?.device is Pointer;
@@ -44,6 +53,9 @@ public class PlayerInputController : MonoBehaviour
         SetActionEnabled(m_MoveActionReference, true, OnMovePerformed, OnMoveCanceled);
         SetActionEnabled(m_AttackActionReference, true, OnAttackPerformed);
         SetActionEnabled(m_BoostActionReference, true, OnBoostPerformed);
+        SetActionEnabled(m_ParryActionReference, true, OnParryPerformed);
+        SetActionEnabled(m_PreviousActionReference, true, OnPreviousPerformed);
+        SetActionEnabled(m_NextActionReference, true, OnNextPerformed);
         SetActionEnabled(m_LookActionReference, true);
 
         m_InputActive = true;
@@ -56,6 +68,9 @@ public class PlayerInputController : MonoBehaviour
         SetActionEnabled(m_MoveActionReference, false, OnMovePerformed, OnMoveCanceled);
         SetActionEnabled(m_AttackActionReference, false, OnAttackPerformed);
         SetActionEnabled(m_BoostActionReference, false, OnBoostPerformed);
+        SetActionEnabled(m_ParryActionReference, false, OnParryPerformed);
+        SetActionEnabled(m_PreviousActionReference, false, OnPreviousPerformed);
+        SetActionEnabled(m_NextActionReference, false, OnNextPerformed);
         SetActionEnabled(m_LookActionReference, false);
 
         m_InputActive = false;
@@ -113,6 +128,21 @@ public class PlayerInputController : MonoBehaviour
     private void OnBoostPerformed(InputAction.CallbackContext context)
     {
         OnBoostInput?.Invoke();
+    }
+
+    private void OnParryPerformed(InputAction.CallbackContext context)
+    {
+        OnParryInput?.Invoke();
+    }
+
+    private void OnPreviousPerformed(InputAction.CallbackContext context)
+    {
+        OnPreviousInput?.Invoke();
+    }
+
+    private void OnNextPerformed(InputAction.CallbackContext context)
+    {
+        OnNextInput?.Invoke();
     }
 
     // Typing in the console shouldn't move the player
