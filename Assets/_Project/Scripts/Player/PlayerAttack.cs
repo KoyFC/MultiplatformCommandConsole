@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController), typeof(PlayerInputController), typeof(PlayerMovement))]
-[RequireComponent(typeof(PlayerDoomMode), typeof(PlayerLevel))]
+[RequireComponent(typeof(PlayerDoomMode), typeof(PlayerLevel), typeof(PlayerBoost))]
 public class PlayerAttack : MonoBehaviour
 {
     private enum AimSource { Facing, Cursor, Stick }
@@ -28,6 +28,7 @@ public class PlayerAttack : MonoBehaviour
     private PlayerMovement m_PlayerMovement;
     private PlayerDoomMode m_PlayerDoomMode;
     private PlayerLevel m_PlayerLevel;
+    private PlayerBoost m_PlayerBoost;
     private bool m_IsAttacking;
 
     private AimSource m_AimSource;
@@ -45,6 +46,7 @@ public class PlayerAttack : MonoBehaviour
         m_PlayerMovement = GetComponent<PlayerMovement>();
         m_PlayerDoomMode = GetComponent<PlayerDoomMode>();
         m_PlayerLevel = GetComponent<PlayerLevel>();
+        m_PlayerBoost = GetComponent<PlayerBoost>();
     }
 
     private void OnEnable()
@@ -91,7 +93,7 @@ public class PlayerAttack : MonoBehaviour
         m_IsAiming = true;
         UpdateAim();
         // Read once, so a throw doesn't change its pace halfway through
-        float throwRate = m_PlayerLevel.ThrowRateMultiplier;
+        float throwRate = m_PlayerLevel.ThrowRateMultiplier * m_PlayerBoost.FireRateMultiplier;
         m_Animator.SetFloat(THROW_SPEED_HASH, throwRate);
         m_Animator.SetTrigger(THROW_HASH);
 
@@ -111,7 +113,7 @@ public class PlayerAttack : MonoBehaviour
         direction.y = 0f;
 
         DartProjectile dart = PrefabPool.Get(m_DartPrefab, origin, Quaternion.LookRotation(direction));
-        dart.Launch(m_PlayerLevel.Damage, m_PlayerLevel.RangeMultiplier);
+        dart.Launch(m_PlayerLevel.Damage * m_PlayerBoost.DamageMultiplier, m_PlayerLevel.RangeMultiplier);
 
         m_HeldDart.SetActive(false);
     }

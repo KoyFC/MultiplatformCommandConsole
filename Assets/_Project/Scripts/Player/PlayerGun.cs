@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController), typeof(PlayerInputController), typeof(PlayerDoomMode))]
-[RequireComponent(typeof(PlayerAmmo), typeof(PlayerLevel))]
+[RequireComponent(typeof(PlayerAmmo), typeof(PlayerLevel), typeof(PlayerBoost))]
 public class PlayerGun : MonoBehaviour
 {
     private const float GROUND_CLEARANCE = 0.1f;
@@ -18,6 +18,7 @@ public class PlayerGun : MonoBehaviour
     private PlayerDoomMode m_PlayerDoomMode;
     private PlayerAmmo m_PlayerAmmo;
     private PlayerLevel m_PlayerLevel;
+    private PlayerBoost m_PlayerBoost;
     private float m_NextShotTime;
 
     public event Action OnShot;
@@ -29,6 +30,7 @@ public class PlayerGun : MonoBehaviour
         m_PlayerDoomMode = GetComponent<PlayerDoomMode>();
         m_PlayerAmmo = GetComponent<PlayerAmmo>();
         m_PlayerLevel = GetComponent<PlayerLevel>();
+        m_PlayerBoost = GetComponent<PlayerBoost>();
     }
 
     private void Update()
@@ -36,7 +38,7 @@ public class PlayerGun : MonoBehaviour
         if (!m_PlayerDoomMode.IsActive || !m_PlayerInputController.IsAttackHeld || Time.time < m_NextShotTime) return;
         if (!m_PlayerAmmo.TryUse()) return;
 
-        m_NextShotTime = Time.time + m_FireInterval / m_PlayerLevel.FireRateMultiplier;
+        m_NextShotTime = Time.time + m_FireInterval / (m_PlayerLevel.FireRateMultiplier * m_PlayerBoost.FireRateMultiplier);
         Shoot();
     }
 
@@ -56,7 +58,7 @@ public class PlayerGun : MonoBehaviour
         else if (Physics.CapsuleCast(bottom, top, m_ShotRadius, transform.forward, out RaycastHit hit, m_Range, m_HitLayers, QueryTriggerInteraction.Ignore))
             target = hit.collider;
 
-        if (target != null) target.GetComponentInParent<IDamageable>()?.TakeDamage(m_PlayerLevel.Damage);
+        if (target != null) target.GetComponentInParent<IDamageable>()?.TakeDamage(m_PlayerLevel.Damage * m_PlayerBoost.DamageMultiplier);
 
         OnShot?.Invoke();
     }
