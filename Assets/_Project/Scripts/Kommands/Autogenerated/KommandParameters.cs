@@ -41,12 +41,6 @@ public static class SpeedParameters
     public const string Speed = "speed";
 }
 
-public static class SummonParameters
-{
-    public const string Name = "name";
-    public const string Position = "position";
-}
-
 public static class TeleportParameters
 {
     public const string Targets = "targets";
