@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KommandDefinitionSO
   m_PrimaryName: doom
   m_Aliases: []
-  m_Description: Turns the first person doom mode on or off.
+  m_Description: When all hope is lost...
   m_Parameters:
   - m_Name: enabled
     m_Type: 2
