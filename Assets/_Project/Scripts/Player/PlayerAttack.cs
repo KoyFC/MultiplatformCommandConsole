@@ -111,7 +111,7 @@ public class PlayerAttack : MonoBehaviour
         direction.y = 0f;
 
         DartProjectile dart = PrefabPool.Get(m_DartPrefab, origin, Quaternion.LookRotation(direction));
-        dart.Launch(m_PlayerLevel.Damage);
+        dart.Launch(m_PlayerLevel.Damage, m_PlayerLevel.RangeMultiplier);
 
         m_HeldDart.SetActive(false);
     }

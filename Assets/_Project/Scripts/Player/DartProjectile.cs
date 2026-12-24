@@ -19,7 +19,7 @@ public class DartProjectile : MonoBehaviour
         m_Collider = GetComponent<Collider>();
     }
 
-    public void Launch(int damage)
+    public void Launch(int damage, float rangeMultiplier)
     {
         m_Damage = damage;
 
@@ -29,7 +29,8 @@ public class DartProjectile : MonoBehaviour
         m_Rigidbody.isKinematic = false;
         m_Rigidbody.angularVelocity = Vector3.zero;
 
-        m_Rigidbody.linearVelocity = transform.forward * m_Speed;
+        // It falls in the same time, so the range grows as much as the speed
+        m_Rigidbody.linearVelocity = transform.forward * (m_Speed * rangeMultiplier);
         StartCoroutine(ReleaseAfter(m_Lifetime));
     }
 
