@@ -29,6 +29,8 @@ public class EnemyChase : MonoBehaviour
     private EnemySpawner m_Spawner;
     private Collider m_PlayerCollider;
     private IDamageable m_Player;
+    private IDamageable m_Self;
+    private PlayerParry m_PlayerParry;
     private float m_NextDamageTime;
     private float m_JumpEndTime;
     private float m_CurrentJumpDistance;
@@ -39,6 +41,7 @@ public class EnemyChase : MonoBehaviour
     {
         m_Rigidbody = GetComponent<Rigidbody>();
         m_Camera = Camera.main.transform;
+        m_Self = GetComponent<IDamageable>();
     }
 
     // A reused enemy could still be in the middle of a jump
@@ -58,6 +61,7 @@ public class EnemyChase : MonoBehaviour
 
         m_PlayerCollider = player.GetComponent<Collider>();
         m_Player = player.GetComponent<IDamageable>();
+        m_PlayerParry = player.GetComponent<PlayerParry>();
     }
 
     public void SetStats(float speed, int damage, float jumpDistance)
@@ -110,16 +114,19 @@ public class EnemyChase : MonoBehaviour
         SetPushable(isAtHeight);
 
         // Distance instead of collision events, which a still CharacterController doesn't raise
-        bool isTouching = Vector3.Distance(player.ClosestPoint(position), position) <= m_ContactDistance;
+        float distance = Vector3.Distance(player.ClosestPoint(position), position) - m_ContactDistance;
+        bool isTouching = distance <= 0f;
 
         float speed = m_Spawner == null ? m_Speed : m_Speed * m_Spawner.SpeedMultiplier;
         Vector3 velocity = isTouching ? Vector3.zero : direction * speed;
         if (!isAtHeight) velocity.y = Mathf.Clamp(heightError / Time.fixedDeltaTime, -m_Speed, m_Speed);
         m_Rigidbody.linearVelocity = velocity;
 
-        if (!isTouching || Time.time < m_NextDamageTime) return;
+        float reach = m_PlayerParry != null ? m_PlayerParry.GetReach(position) : 0f;
+        if (distance > reach || Time.time < m_NextDamageTime) return;
         m_NextDamageTime = Time.time + m_DamageInterval;
         Jump(m_JumpDistance);
+        if (m_PlayerParry != null && m_PlayerParry.TryParry(m_Self, m_Rigidbody.position)) return;
         m_Player.TakeDamage(m_Damage);
     }
 

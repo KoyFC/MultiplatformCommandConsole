@@ -27,6 +27,11 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         SetHealth(Health - amount);
     }
 
+    public void MakeInvulnerable(float seconds)
+    {
+        m_VulnerableTime = Mathf.Max(m_VulnerableTime, Time.time + seconds);
+    }
+
     public void SetHealth(int health)
     {
         bool wasAlive = Health > 0;
