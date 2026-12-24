@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BalloonTypeSO
   m_Prefab: {fileID: 7954645710880078811, guid: a3ab3ae90215e6a59933671b556927b8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Health: 150
+  m_Health: 1000
   m_Speed: 0.6
   m_Damage: 80
   m_Children:
