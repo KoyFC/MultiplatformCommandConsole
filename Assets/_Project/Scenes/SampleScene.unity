@@ -39867,6 +39867,10 @@ MonoBehaviour:
     Clips:
     - {fileID: 8300000, guid: 8951706f8ab4b6d1da4b6bfac46a3470, type: 3}
     Volume: 0.8
+  - Sound: 6
+    Clips:
+    - {fileID: 8300000, guid: 28a726840203521199582de32cc1f68d, type: 3}
+    Volume: 0.45
 --- !u!82 &2059678280
 AudioSource:
   m_ObjectHideFlags: 0

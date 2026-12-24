@@ -51,6 +51,7 @@ public class PlayerHurtEffect : MonoBehaviour
     private void OnDamaged()
     {
         m_HurtTime = Time.time;
+        ImpactAudio.Play(ImpactSound.Hurt);
     }
 
     // The high byte of the value that Toon.shader unpacks, over a white tint
