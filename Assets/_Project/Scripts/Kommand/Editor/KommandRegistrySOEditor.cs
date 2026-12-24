@@ -10,5 +10,7 @@ public sealed class KommandRegistrySOEditor : Editor
         {
             DrawDefaultInspector();
         }
+
+        KommandDefinitionSOEditor.DrawGenerateParameters();
     }
 }
