@@ -60,12 +60,20 @@ public class Balloon : MonoBehaviour, IDamageable
         if (m_Health <= 0) return;
 
         m_Health -= amount;
-        if (m_Health <= 0) Pop(-m_Health);
+        if (m_Health <= 0)
+        {
+            Pop(-m_Health);
+        }
+        else if (amount > 0) // A layer that pops with no damage left over doesn't hit the next one
+        {
+            ImpactAudio.Play(ImpactSound.BlimpHit);
+        }
     }
 
     // The damage left over goes on to the children, so a strong hit pops several layers. The blimps absorb it
     private void Pop(int extraDamage)
     {
+        ImpactAudio.Play(ImpactSound.Pop);
         if (m_Type.IsBlimp) extraDamage = 0;
 
         OnPopped?.Invoke(m_Type); // Before SetType changes it

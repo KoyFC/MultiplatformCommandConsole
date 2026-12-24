@@ -63,6 +63,7 @@ public class DartProjectile : MonoBehaviour
 
         if (TryHitInView()) return;
         m_HasHit = true;
+        ImpactAudio.Play(ImpactSound.DartStick);
 
         // Stays stuck in the ground or the wall for a while
         m_Collider.enabled = false;
