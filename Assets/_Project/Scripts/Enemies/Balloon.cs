@@ -9,11 +9,14 @@ public class Balloon : MonoBehaviour, IDamageable
     [SerializeField] private MeshRenderer m_Body;
     [SerializeField] private float m_ReleaseRadius = 1.2f;
 
+    private static readonly List<Balloon> s_Active = new List<Balloon>();
+
     private EnemyChase m_EnemyChase;
     private AmmoDrop m_AmmoDrop;
     private int m_Health;
 
     public BalloonTypeSO Type => m_Type;
+    public static IReadOnlyList<Balloon> Active => s_Active;
     public static event Action<BalloonTypeSO> OnPopped;
 
     private void Awake()
@@ -21,6 +24,16 @@ public class Balloon : MonoBehaviour, IDamageable
         m_EnemyChase = GetComponent<EnemyChase>();
         m_AmmoDrop = GetComponent<AmmoDrop>();
         SetType(m_Type);
+    }
+
+    private void OnEnable()
+    {
+        s_Active.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        s_Active.Remove(this);
     }
 
     // Shows the color in the editor too
@@ -34,6 +47,9 @@ public class Balloon : MonoBehaviour, IDamageable
         m_Type = type;
         name = type.name;
         m_Health = type.Health;
+        // Only the blimps get tougher, the other balloons stay at one hit per layer
+        if (type.Health > 1 && EnemySpawner.Instance != null)
+            m_Health = Mathf.CeilToInt(type.Health * EnemySpawner.Instance.HealthMultiplier);
         m_EnemyChase.SetStats(type.Speed, type.Damage);
         ApplyColor();
     }
