@@ -14830,6 +14830,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMusic
   m_NormalMusic: {fileID: 3457018874115360789}
   m_DoomMusic: {fileID: 8389160291937665072}
+  m_MenuVolume: 0.3
 --- !u!1 &8967863182457960756
 GameObject:
   m_ObjectHideFlags: 0
