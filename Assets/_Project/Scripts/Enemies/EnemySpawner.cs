@@ -53,6 +53,7 @@ public class EnemySpawner : Singleton<EnemySpawner>
     private float Minutes => (Time.time - m_ModeStartTime) / 60f;
 
     public event Action OnModeChanged; // Also raised when each round starts
+    public event Action OnRoundsCompleted;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetMode()
@@ -164,6 +165,7 @@ public class EnemySpawner : Singleton<EnemySpawner>
             }
 
             yield return new WaitUntil(() => m_PendingGroups == 0 && Balloon.Active.Count == 0);
+            if (Round == m_Rounds.Count) OnRoundsCompleted?.Invoke();
             yield return new WaitForSeconds(ROUND_PAUSE);
             Round++;
         }

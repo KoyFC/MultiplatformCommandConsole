@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class PlayerHealth : MonoBehaviour, IDamageable
 {
@@ -13,6 +12,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     public int Health { get; private set; }
     public bool IsInvincible { get; set; }
     public event Action OnHealthChanged;
+    public event Action OnDied;
 
     private void Awake()
     {
@@ -29,9 +29,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void SetHealth(int health)
     {
+        bool wasAlive = Health > 0;
         Health = Mathf.Clamp(health, 0, m_MaxHealth);
         OnHealthChanged?.Invoke();
 
-        if (Health == 0) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (wasAlive && Health == 0) OnDied?.Invoke();
     }
 }
