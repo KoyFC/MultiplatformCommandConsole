@@ -17,10 +17,8 @@ public class PlayerDoomMode : MonoBehaviour
 
     private PlayerInputController m_PlayerInputController;
     private Renderer[] m_Renderers;
-    private bool m_IsConsoleOpen;
 
     public bool IsActive { get; private set; }
-    public bool IsConsoleOpen => m_IsConsoleOpen;
     public event Action<bool> OnActiveChanged;
 
     private void Awake()
@@ -33,18 +31,18 @@ public class PlayerDoomMode : MonoBehaviour
 
     private void OnEnable()
     {
-        KommandConsole.OnOpenChanged += OnKommandConsoleOpenChanged;
+        GamePause.OnPausedChanged += UpdateCursor;
     }
 
     private void OnDisable()
     {
-        KommandConsole.OnOpenChanged -= OnKommandConsoleOpenChanged;
+        GamePause.OnPausedChanged -= UpdateCursor;
         SetActive(false);
     }
 
     private void Update()
     {
-        if (!IsActive) return;
+        if (!IsActive || GamePause.IsPaused) return;
 
         // The Editor releases the cursor with Escape, which also closes the console
         if (Cursor.lockState != CursorLockMode.Locked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
@@ -74,16 +72,10 @@ public class PlayerDoomMode : MonoBehaviour
         OnActiveChanged?.Invoke(active);
     }
 
-    private void OnKommandConsoleOpenChanged(bool open)
-    {
-        m_IsConsoleOpen = open;
-        UpdateCursor();
-    }
-
     // The doom command runs with the console open, so the cursor isn't locked until it closes
     private void UpdateCursor()
     {
-        bool locked = IsActive && !m_IsConsoleOpen;
+        bool locked = IsActive && !GamePause.IsPaused;
         Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !locked;
     }

@@ -28,13 +28,13 @@ public class PlayerInputController : MonoBehaviour
     private void OnEnable()
     {
         TryEnableInput();
-        KommandConsole.OnOpenChanged += OnKommandConsoleOpenChanged;
+        GamePause.OnPausedChanged += OnPausedChanged;
     }
 
     private void OnDisable()
     {
         TryDisableInput();
-        KommandConsole.OnOpenChanged -= OnKommandConsoleOpenChanged;
+        GamePause.OnPausedChanged -= OnPausedChanged;
     }
 
     private void TryEnableInput()
@@ -116,9 +116,9 @@ public class PlayerInputController : MonoBehaviour
     }
 
     // Typing in the console shouldn't move the player
-    private void OnKommandConsoleOpenChanged(bool open)
+    private void OnPausedChanged()
     {
-        SetInputActive(!open);
+        SetInputActive(!GamePause.IsPaused);
     }
     #endregion
 }
