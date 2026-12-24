@@ -7,6 +7,7 @@ public class DoomHud : MonoBehaviour
     private const float PAUSED_ALPHA = 0.35f;
     private const float FLASH_TIME = 0.04f;
     private const float FIRING_FACE_TIME = 0.4f;
+    private const float PARRIED_FACE_TIME = 0.4f;
     private const float RECOIL = 4f;
     private const float RECOIL_RECOVERY = 50f; // Units per second
     private const float BOB_WIDTH = 4f;
@@ -18,6 +19,7 @@ public class DoomHud : MonoBehaviour
     [SerializeField] private PlayerHealth m_PlayerHealth;
     [SerializeField] private PlayerGun m_PlayerGun;
     [SerializeField] private PlayerFists m_PlayerFists;
+    [SerializeField] private PlayerParry m_PlayerParry;
     [SerializeField] private CharacterController m_CharacterController;
 
     [SerializeField] private CanvasGroup m_CanvasGroup;
@@ -31,6 +33,7 @@ public class DoomHud : MonoBehaviour
     [SerializeField] private Sprite[] m_FaceFrames; // The first one is the resting face
     [SerializeField] private Vector2 m_GlanceInterval = new(2.5f, 5.5f);
     [SerializeField] private Sprite m_FiringFace;
+    [SerializeField] private Sprite m_ParriedFace;
 
     private Vector2 m_WeaponPosition;
     private Vector2 m_FlashPosition;
@@ -41,6 +44,7 @@ public class DoomHud : MonoBehaviour
     private float m_FlashEndTime;
     private float m_FaceTime; // Ignores the time scale, but stops with the pause
     private float m_FiringEndTime;
+    private float m_ParriedEndTime;
     private float m_NextGlanceTime;
     private int m_LookSteps;
 
@@ -58,6 +62,7 @@ public class DoomHud : MonoBehaviour
         m_PlayerGun.OnShot += OnShot;
         m_PlayerFists.OnPunch += OnPunch;
         m_PlayerFists.OnSelectionChanged += RefreshWeapon;
+        m_PlayerParry.OnParried += OnParried;
 
         // Ammo and health can change while the HUD is off
         RefreshAmmo();
@@ -65,6 +70,7 @@ public class DoomHud : MonoBehaviour
         m_Recoil = 0f;
         m_FlashEndTime = 0f;
         m_FiringEndTime = 0f;
+        m_ParriedEndTime = 0f;
         ScheduleGlance();
         RefreshWeapon();
         m_MuzzleFlash.gameObject.SetActive(false);
@@ -77,6 +83,7 @@ public class DoomHud : MonoBehaviour
         m_PlayerGun.OnShot -= OnShot;
         m_PlayerFists.OnPunch -= OnPunch;
         m_PlayerFists.OnSelectionChanged -= RefreshWeapon;
+        m_PlayerParry.OnParried -= OnParried;
     }
 
     private void Update()
@@ -107,6 +114,11 @@ public class DoomHud : MonoBehaviour
     private void OnPunch(bool isRightHand, bool isWave)
     {
         m_FiringEndTime = m_FaceTime + FIRING_FACE_TIME;
+    }
+
+    private void OnParried()
+    {
+        m_ParriedEndTime = m_FaceTime + PARRIED_FACE_TIME;
     }
 
     private void OnShot()
@@ -143,9 +155,10 @@ public class DoomHud : MonoBehaviour
     {
         if (!GamePause.IsPaused) m_FaceTime += Time.unscaledDeltaTime;
 
-        if (m_FaceTime < m_FiringEndTime)
+        bool hasParried = m_FaceTime < m_ParriedEndTime;
+        if (hasParried || m_FaceTime < m_FiringEndTime)
         {
-            m_FaceImage.sprite = m_FiringFace;
+            m_FaceImage.sprite = hasParried ? m_ParriedFace : m_FiringFace;
             ScheduleGlance();
             return;
         }

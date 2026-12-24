@@ -14100,6 +14100,7 @@ MonoBehaviour:
   m_PlayerHealth: {fileID: 5589406853189651958}
   m_PlayerGun: {fileID: 6672518346982620747}
   m_PlayerFists: {fileID: 3638533397289412678}
+  m_PlayerParry: {fileID: 5611086743450881228}
   m_CharacterController: {fileID: 8597262233972492253}
   m_CanvasGroup: {fileID: 523454329133614045}
   m_AmmoText: {fileID: 4166796925811718879}
@@ -14118,6 +14119,7 @@ MonoBehaviour:
   - {fileID: 682935361, guid: 351513b10cb15496db168c6bf519a306, type: 3}
   m_GlanceInterval: {x: 2.5, y: 5.5}
   m_FiringFace: {fileID: 21300000, guid: 4f6a3d44b41da95e5b3d2770781bc6f0, type: 3}
+  m_ParriedFace: {fileID: 21300000, guid: 39c357a4dbff198dd9484f86a7b45952, type: 3}
 --- !u!1 &8478079813739457392
 GameObject:
   m_ObjectHideFlags: 0
