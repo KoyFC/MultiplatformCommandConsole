@@ -13,8 +13,8 @@ public class PlayerBoost : MonoBehaviour
 
     [Header("While active")]
     [SerializeField, Min(1)] private int m_DamageMultiplier = 2;
-    [SerializeField, Min(1f)] private float m_FireRateMultiplier = 1.5f;
-    [SerializeField, Min(1f)] private float m_MoveSpeedMultiplier = 1.3f;
+    [SerializeField, Min(1f)] private float m_FireRateMultiplier = 2f;
+    [SerializeField, Min(1f)] private float m_MoveSpeedMultiplier = 1.5f;
 
     private PlayerInputController m_PlayerInputController;
     private PlayerLevel m_PlayerLevel;
