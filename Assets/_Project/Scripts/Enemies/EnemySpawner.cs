@@ -61,6 +61,11 @@ public class EnemySpawner : Singleton<EnemySpawner>
         s_Mode = SpawnMode.Infinite;
     }
 
+    public static void SelectMode(SpawnMode mode)
+    {
+        s_Mode = mode;
+    }
+
     protected override void Awake()
     {
         base.Awake();
