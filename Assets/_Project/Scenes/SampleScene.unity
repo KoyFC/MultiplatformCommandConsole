@@ -613,7 +613,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 16}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &36149206
 MonoBehaviour:
@@ -5856,7 +5856,7 @@ Camera:
   far clip plane: 5000
   field of view: 40
   orthographic: 1
-  orthographic size: 10
+  orthographic size: 6
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -13040,10 +13040,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 36149205}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 480, y: -8}
-  m_SizeDelta: {x: 944, y: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &692608766
 CanvasRenderer:
@@ -30008,6 +30008,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d95b23b1c27fa101ba81dea0f883b48d, type: 2}
   - {fileID: 11400000, guid: 45ec66369931a323cb6ccdd264cc763d, type: 2}
   - {fileID: 11400000, guid: 3caf5396be34d8b98a0f68c05892e27c, type: 2}
+  m_SpawnInterval: 4
+  m_SpawnDistance: 22
+  m_UnlockInterval: 40
+  m_MaxAlive: 20
 --- !u!4 &1638712536
 Transform:
   m_ObjectHideFlags: 0
@@ -41384,6 +41388,10 @@ PrefabInstance:
     - target: {fileID: 375900270967444093, guid: 58f8a51f2d833f666bf9983ea62486a9, type: 3}
       propertyPath: m_Name
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 390116372893258032, guid: 58f8a51f2d833f666bf9983ea62486a9, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 8015605841228734213, guid: 58f8a51f2d833f666bf9983ea62486a9, type: 3}
       propertyPath: m_LocalPosition.x
