@@ -73,7 +73,7 @@ public class DoomHud : MonoBehaviour
     private void Update()
     {
         m_CanvasGroup.alpha = m_PlayerDoomMode.IsConsoleOpen ? CONSOLE_ALPHA : 1f;
-        m_MuzzleFlash.gameObject.SetActive(Time.time < m_FlashEndTime);
+        m_MuzzleFlash.gameObject.SetActive(Time.unscaledTime < m_FlashEndTime);
         MoveWeapon();
         UpdateFace();
     }
@@ -94,8 +94,8 @@ public class DoomHud : MonoBehaviour
         m_WeaponImage.sprite = m_WeaponFrames[m_WeaponFrame];
         m_Recoil = RECOIL;
         // Every other shot, a flash on all of them is tiring to look at
-        if (m_WeaponFrame == 0) m_FlashEndTime = Time.time + FLASH_TIME;
-        m_FiringEndTime = Time.time + FIRING_FACE_TIME;
+        if (m_WeaponFrame == 0) m_FlashEndTime = Time.unscaledTime + FLASH_TIME;
+        m_FiringEndTime = Time.unscaledTime + FIRING_FACE_TIME;
     }
 
     // Only moves down from the start position, so the cut off arms never show
@@ -119,7 +119,7 @@ public class DoomHud : MonoBehaviour
 
     private void UpdateFace()
     {
-        if (Time.time < m_FiringEndTime)
+        if (Time.unscaledTime < m_FiringEndTime)
         {
             m_FaceImage.sprite = m_FiringFace;
             ScheduleGlance();
@@ -127,7 +127,7 @@ public class DoomHud : MonoBehaviour
         }
 
         // Negative until the glance starts
-        int step = Mathf.FloorToInt((Time.time - m_NextGlanceTime) / GLANCE_STEP_TIME);
+        int step = Mathf.FloorToInt((Time.unscaledTime - m_NextGlanceTime) / GLANCE_STEP_TIME);
         if (step > m_LookSteps) ScheduleGlance();
 
         m_FaceImage.sprite = m_FaceFrames[GetFaceFrame(step)];
@@ -143,7 +143,7 @@ public class DoomHud : MonoBehaviour
 
     private void ScheduleGlance()
     {
-        m_NextGlanceTime = Time.time + Random.Range(m_GlanceInterval.x, m_GlanceInterval.y);
+        m_NextGlanceTime = Time.unscaledTime + Random.Range(m_GlanceInterval.x, m_GlanceInterval.y);
         m_LookSteps = 2 * Random.Range(1, 4);
     }
 }
