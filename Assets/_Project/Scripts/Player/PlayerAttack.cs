@@ -2,12 +2,13 @@ using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController), typeof(PlayerInputController), typeof(PlayerMovement))]
-[RequireComponent(typeof(PlayerDoomMode))]
+[RequireComponent(typeof(PlayerDoomMode), typeof(PlayerLevel))]
 public class PlayerAttack : MonoBehaviour
 {
     private enum AimSource { Facing, Cursor, Stick }
 
     private static readonly int THROW_HASH = Animator.StringToHash("Throw");
+    private static readonly int THROW_SPEED_HASH = Animator.StringToHash("ThrowSpeed");
     private const float STICK_DEADZONE = 0.5f;
     private const float MIN_AIM_DISTANCE = 1.5f; // Closer, the dart would leave the hand sideways
 
@@ -26,6 +27,7 @@ public class PlayerAttack : MonoBehaviour
     private PlayerInputController m_PlayerInputController;
     private PlayerMovement m_PlayerMovement;
     private PlayerDoomMode m_PlayerDoomMode;
+    private PlayerLevel m_PlayerLevel;
     private bool m_IsAttacking;
 
     private AimSource m_AimSource;
@@ -42,6 +44,7 @@ public class PlayerAttack : MonoBehaviour
         m_PlayerInputController = GetComponent<PlayerInputController>();
         m_PlayerMovement = GetComponent<PlayerMovement>();
         m_PlayerDoomMode = GetComponent<PlayerDoomMode>();
+        m_PlayerLevel = GetComponent<PlayerLevel>();
     }
 
     private void OnEnable()
@@ -87,13 +90,16 @@ public class PlayerAttack : MonoBehaviour
         m_IsAttacking = true;
         m_IsAiming = true;
         UpdateAim();
+        // Read once, so a throw doesn't change its pace halfway through
+        float fireRate = m_PlayerLevel.FireRateMultiplier;
+        m_Animator.SetFloat(THROW_SPEED_HASH, fireRate);
         m_Animator.SetTrigger(THROW_HASH);
 
-        yield return new WaitForSeconds(m_ReleaseDelay);
+        yield return new WaitForSeconds(m_ReleaseDelay / fireRate);
         ReleaseDart();
         StopAiming();
 
-        yield return new WaitForSeconds(m_Cooldown - m_ReleaseDelay);
+        yield return new WaitForSeconds((m_Cooldown - m_ReleaseDelay) / fireRate);
         m_HeldDart.SetActive(true);
         m_IsAttacking = false;
     }
@@ -105,7 +111,7 @@ public class PlayerAttack : MonoBehaviour
         direction.y = 0f;
 
         DartProjectile dart = PrefabPool.Get(m_DartPrefab, origin, Quaternion.LookRotation(direction));
-        dart.Launch(m_CharacterController);
+        dart.Launch(m_PlayerLevel.Damage);
 
         m_HeldDart.SetActive(false);
     }

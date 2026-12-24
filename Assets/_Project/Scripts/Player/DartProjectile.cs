@@ -11,6 +11,7 @@ public class DartProjectile : MonoBehaviour
     private Rigidbody m_Rigidbody;
     private Collider m_Collider;
     private bool m_HasHit;
+    private int m_Damage;
 
     private void Awake()
     {
@@ -18,16 +19,16 @@ public class DartProjectile : MonoBehaviour
         m_Collider = GetComponent<Collider>();
     }
 
-    public void Launch(Collider thrower)
+    public void Launch(int damage)
     {
+        m_Damage = damage;
+
         // A reused dart may still be stuck from its last throw
         m_HasHit = false;
         m_Collider.enabled = true;
         m_Rigidbody.isKinematic = false;
         m_Rigidbody.angularVelocity = Vector3.zero;
 
-        // After enabling the collider, which forgets the ignored ones when disabled
-        Physics.IgnoreCollision(m_Collider, thrower);
         m_Rigidbody.linearVelocity = transform.forward * m_Speed;
         StartCoroutine(ReleaseAfter(m_Lifetime));
     }
@@ -48,7 +49,7 @@ public class DartProjectile : MonoBehaviour
         IDamageable target = collision.collider.GetComponentInParent<IDamageable>();
         if (target != null)
         {
-            target.TakeDamage(1);
+            target.TakeDamage(m_Damage);
             PrefabPool.Release(this);
             return;
         }

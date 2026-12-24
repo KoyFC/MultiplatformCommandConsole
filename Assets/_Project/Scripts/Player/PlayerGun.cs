@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController), typeof(PlayerInputController), typeof(PlayerDoomMode))]
-[RequireComponent(typeof(PlayerAmmo))]
+[RequireComponent(typeof(PlayerAmmo), typeof(PlayerLevel))]
 public class PlayerGun : MonoBehaviour
 {
     private const float GROUND_CLEARANCE = 0.1f;
@@ -10,11 +10,13 @@ public class PlayerGun : MonoBehaviour
     [SerializeField] private float m_FireInterval = 0.1f;
     [SerializeField] private float m_Range = 100f;
     [SerializeField] private float m_ShotRadius = 0.1f;
+    [SerializeField] private LayerMask m_HitLayers;
 
     private CharacterController m_CharacterController;
     private PlayerInputController m_PlayerInputController;
     private PlayerDoomMode m_PlayerDoomMode;
     private PlayerAmmo m_PlayerAmmo;
+    private PlayerLevel m_PlayerLevel;
     private float m_NextShotTime;
 
     public event Action OnShot;
@@ -25,6 +27,7 @@ public class PlayerGun : MonoBehaviour
         m_PlayerInputController = GetComponent<PlayerInputController>();
         m_PlayerDoomMode = GetComponent<PlayerDoomMode>();
         m_PlayerAmmo = GetComponent<PlayerAmmo>();
+        m_PlayerLevel = GetComponent<PlayerLevel>();
     }
 
     private void Update()
@@ -32,7 +35,7 @@ public class PlayerGun : MonoBehaviour
         if (!m_PlayerDoomMode.IsActive || !m_PlayerInputController.IsAttackHeld || Time.time < m_NextShotTime) return;
         if (!m_PlayerAmmo.TryUse()) return;
 
-        m_NextShotTime = Time.time + m_FireInterval;
+        m_NextShotTime = Time.time + m_FireInterval / m_PlayerLevel.FireRateMultiplier;
         Shoot();
     }
 
@@ -45,8 +48,8 @@ public class PlayerGun : MonoBehaviour
         Vector3 bottom = top;
         bottom.y = m_CharacterController.bounds.min.y + m_ShotRadius + GROUND_CLEARANCE;
 
-        if (Physics.CapsuleCast(bottom, top, m_ShotRadius, transform.forward, out RaycastHit hit, m_Range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            hit.collider.GetComponentInParent<IDamageable>()?.TakeDamage(1);
+        if (Physics.CapsuleCast(bottom, top, m_ShotRadius, transform.forward, out RaycastHit hit, m_Range, m_HitLayers, QueryTriggerInteraction.Ignore))
+            hit.collider.GetComponentInParent<IDamageable>()?.TakeDamage(m_PlayerLevel.Damage);
 
         OnShot?.Invoke();
     }
