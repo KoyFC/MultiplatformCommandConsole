@@ -129,14 +129,6 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
     #region Commands
     private void OnSubmit(string input)
     {
-        // Enter picks the selected autocomplete match instead of running the command
-        if (IsShowingMatches)
-        {
-            m_Autocomplete.AcceptSelectedMatch();
-            m_InputField.ActivateInputField();
-            return;
-        }
-
         // Cleared first so a second submit in the same frame sees an empty field
         m_InputField.text = string.Empty;
         m_InputField.ActivateInputField();

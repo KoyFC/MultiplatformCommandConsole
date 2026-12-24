@@ -76,15 +76,6 @@ public sealed class KommandAutocomplete : KommandConsoleModule
         OnInputCompleted?.Invoke(m_LastCompletedInput);
     }
 
-    // Inserts the selected match followed by a space, so the list closes and the next parameters show up
-    public void AcceptSelectedMatch()
-    {
-        if (m_Matches.Count == 0) return;
-
-        m_LastCompletedInput = null;
-        OnInputCompleted?.Invoke($"{GetCompletedInput()} ");
-    }
-
     // Moves the selection without changing the text, unless a match was already inserted with Tab.
     // Runs after TMP, which moves the caret to the start on Up, so the console can put it back at the end
     private void SelectMatchOnArrows(Keyboard keyboard)
