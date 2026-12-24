@@ -10,6 +10,7 @@ public class PlayerDoomMode : MonoBehaviour
     [SerializeField] private CinemachineCamera m_DoomCamera;
     [SerializeField] private GameObject m_Model;
     [SerializeField] private GameObject m_Hud;
+    [SerializeField] private LayerMask m_DoomOnlyLayers;
     [Tooltip("Degrees per pixel.")]
     [SerializeField] private float m_MouseSensitivity = 0.15f;
     [Tooltip("Degrees per second.")]
@@ -17,10 +18,8 @@ public class PlayerDoomMode : MonoBehaviour
 
     private PlayerInputController m_PlayerInputController;
     private Renderer[] m_Renderers;
-    private bool m_IsConsoleOpen;
 
     public bool IsActive { get; private set; }
-    public bool IsConsoleOpen => m_IsConsoleOpen;
     public event Action<bool> OnActiveChanged;
 
     private void Awake()
@@ -31,20 +30,25 @@ public class PlayerDoomMode : MonoBehaviour
         if (m_Hud != null) m_Hud.SetActive(false);
     }
 
+    private void Start()
+    {
+        RefreshVisibleLayers();
+    }
+
     private void OnEnable()
     {
-        KommandConsole.OnOpenChanged += OnKommandConsoleOpenChanged;
+        GamePause.OnPausedChanged += UpdateCursor;
     }
 
     private void OnDisable()
     {
-        KommandConsole.OnOpenChanged -= OnKommandConsoleOpenChanged;
+        GamePause.OnPausedChanged -= UpdateCursor;
         SetActive(false);
     }
 
     private void Update()
     {
-        if (!IsActive) return;
+        if (!IsActive || GamePause.IsPaused) return;
 
         // The Editor releases the cursor with Escape, which also closes the console
         if (Cursor.lockState != CursorLockMode.Locked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
@@ -71,19 +75,24 @@ public class PlayerDoomMode : MonoBehaviour
         }
 
         UpdateCursor();
+        RefreshVisibleLayers();
         OnActiveChanged?.Invoke(active);
     }
 
-    private void OnKommandConsoleOpenChanged(bool open)
+    private void RefreshVisibleLayers()
     {
-        m_IsConsoleOpen = open;
-        UpdateCursor();
+        // Gone already while the scene closes
+        Camera mainCamera = Camera.main;
+        if (mainCamera == null) return;
+
+        if (IsActive) mainCamera.cullingMask |= m_DoomOnlyLayers;
+        else mainCamera.cullingMask &= ~m_DoomOnlyLayers;
     }
 
     // The doom command runs with the console open, so the cursor isn't locked until it closes
     private void UpdateCursor()
     {
-        bool locked = IsActive && !m_IsConsoleOpen;
+        bool locked = IsActive && !GamePause.IsPaused;
         Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !locked;
     }

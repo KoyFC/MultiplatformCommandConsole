@@ -5,6 +5,7 @@ using UnityEngine;
 public class EnemyChase : MonoBehaviour
 {
     private const float HEIGHT_TOLERANCE = 0.01f;
+    private const float BASE_JUMP_DISTANCE = 6f; // The height and the duration are for this distance
 
     [SerializeField] private float m_Speed = 1f;
     [SerializeField] private int m_Damage = 40;
@@ -21,20 +22,26 @@ public class EnemyChase : MonoBehaviour
     [SerializeField, Min(0.1f)] private float m_JumpDuration = 0.7f;
 
     public float HoverHeight => m_HoverHeight;
+    public Vector3 PlayerPosition => m_PlayerCollider != null ? m_PlayerCollider.bounds.center : transform.position;
 
     private Rigidbody m_Rigidbody;
     private Transform m_Camera;
     private EnemySpawner m_Spawner;
     private Collider m_PlayerCollider;
     private IDamageable m_Player;
+    private IDamageable m_Self;
+    private PlayerParry m_PlayerParry;
     private float m_NextDamageTime;
     private float m_JumpEndTime;
     private float m_CurrentJumpDistance;
+    private float m_CurrentJumpHeight;
+    private float m_CurrentJumpDuration;
 
     private void Awake()
     {
         m_Rigidbody = GetComponent<Rigidbody>();
         m_Camera = Camera.main.transform;
+        m_Self = GetComponent<IDamageable>();
     }
 
     // A reused enemy could still be in the middle of a jump
@@ -54,12 +61,22 @@ public class EnemyChase : MonoBehaviour
 
         m_PlayerCollider = player.GetComponent<Collider>();
         m_Player = player.GetComponent<IDamageable>();
+        m_PlayerParry = player.GetComponent<PlayerParry>();
     }
 
-    public void SetStats(float speed, int damage)
+    public void SetStats(float speed, int damage, float jumpDistance)
     {
         m_Speed = speed;
         m_Damage = damage;
+        m_JumpDistance = jumpDistance;
+    }
+
+    public static void PushAllAway(Vector3 center, float minDistance)
+    {
+        foreach (Balloon balloon in Balloon.Active)
+        {
+            balloon.GetComponent<EnemyChase>().PushAway(center, minDistance);
+        }
     }
 
     // Takes the center, a balloon that was just spawned doesn't know the player yet
@@ -69,7 +86,9 @@ public class EnemyChase : MonoBehaviour
         offset.y = 0f;
 
         float missingDistance = minDistance - offset.magnitude;
-        if (missingDistance > 0f) Jump(missingDistance);
+        float remainingTime = m_JumpEndTime - Time.time;
+        float remainingJump = remainingTime > 0f ? m_CurrentJumpDistance * remainingTime / m_CurrentJumpDuration : 0f;
+        if (missingDistance > remainingJump) Jump(missingDistance);
     }
 
     private void FixedUpdate()
@@ -95,23 +114,29 @@ public class EnemyChase : MonoBehaviour
         SetPushable(isAtHeight);
 
         // Distance instead of collision events, which a still CharacterController doesn't raise
-        bool isTouching = Vector3.Distance(player.ClosestPoint(position), position) <= m_ContactDistance;
+        float distance = Vector3.Distance(player.ClosestPoint(position), position) - m_ContactDistance;
+        bool isTouching = distance <= 0f;
 
         float speed = m_Spawner == null ? m_Speed : m_Speed * m_Spawner.SpeedMultiplier;
         Vector3 velocity = isTouching ? Vector3.zero : direction * speed;
         if (!isAtHeight) velocity.y = Mathf.Clamp(heightError / Time.fixedDeltaTime, -m_Speed, m_Speed);
         m_Rigidbody.linearVelocity = velocity;
 
-        if (!isTouching || Time.time < m_NextDamageTime) return;
+        float reach = m_PlayerParry != null ? m_PlayerParry.GetReach(position) : 0f;
+        if (distance > reach || Time.time < m_NextDamageTime) return;
         m_NextDamageTime = Time.time + m_DamageInterval;
         Jump(m_JumpDistance);
+        if (m_PlayerParry != null && m_PlayerParry.TryParry(m_Self, m_Rigidbody.position)) return;
         m_Player.TakeDamage(m_Damage);
     }
 
     private void Jump(float distance)
     {
+        float scale = Mathf.Max(1f, distance / BASE_JUMP_DISTANCE);
         m_CurrentJumpDistance = distance;
-        m_JumpEndTime = Time.time + m_JumpDuration;
+        m_CurrentJumpHeight = m_JumpHeight * scale;
+        m_CurrentJumpDuration = m_JumpDuration * Mathf.Sqrt(scale);
+        m_JumpEndTime = Time.time + m_CurrentJumpDuration;
         SetPushable(false);
     }
 
@@ -135,11 +160,11 @@ public class EnemyChase : MonoBehaviour
 
     private Vector3 GetJumpVelocity(Vector3 direction)
     {
-        Vector3 velocity = -direction * m_CurrentJumpDistance / m_JumpDuration;
+        Vector3 velocity = -direction * m_CurrentJumpDistance / m_CurrentJumpDuration;
 
         // Goes from 1 to -1, up in the first half and down in the second
-        float vertical = 2f * (m_JumpEndTime - Time.time) / m_JumpDuration - 1f;
-        velocity.y = vertical * 4f * m_JumpHeight / m_JumpDuration;
+        float vertical = 2f * (m_JumpEndTime - Time.time) / m_CurrentJumpDuration - 1f;
+        velocity.y = vertical * 4f * m_CurrentJumpHeight / m_CurrentJumpDuration;
         return velocity;
     }
 }

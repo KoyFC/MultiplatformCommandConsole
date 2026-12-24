@@ -17,6 +17,7 @@ public class BalloonTypeSO : ScriptableObject
     [SerializeField, Min(1)] private int m_Health = 1;
     [SerializeField, Min(0f)] private float m_Speed = 1.5f;
     [SerializeField, Min(0)] private int m_Damage = 5;
+    [SerializeField, Min(0f)] private float m_JumpDistance = 6f;
     [Tooltip("What comes out when it pops. If empty, it is gone and can drop ammo.")]
     [SerializeField] private Child[] m_Children;
 
@@ -26,6 +27,7 @@ public class BalloonTypeSO : ScriptableObject
     public bool IsBlimp => m_Health > 1;
     public float Speed => m_Speed;
     public int Damage => m_Damage;
+    public float JumpDistance => m_JumpDistance;
     public IReadOnlyList<Child> Children => m_Children;
 
     public Balloon Spawn(Vector3 position)

@@ -7,9 +7,16 @@ public static class TimeScaleKommand
     [Kommand("timescale")]
     private static void TimeScale(KommandContext context)
     {
+        GamePause pause = GamePause.Instance;
+        if (pause == null)
+        {
+            context.Error("The scene has no GamePause.");
+            return;
+        }
+
         if (!context.TryGet(TimeScaleParameters.Scale, out float scale))
         {
-            context.Reply($"Time scale is {Time.timeScale}.");
+            context.Reply($"Time scale is {pause.TimeScale}.");
             return;
         }
 
@@ -19,7 +26,7 @@ public static class TimeScaleKommand
             return;
         }
 
-        Time.timeScale = scale;
+        pause.TimeScale = scale;
         context.Reply($"Time scale set to {scale}.");
     }
 }

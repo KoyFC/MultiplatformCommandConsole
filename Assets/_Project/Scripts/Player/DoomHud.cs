@@ -4,9 +4,10 @@ using UnityEngine.UI;
 
 public class DoomHud : MonoBehaviour
 {
-    private const float CONSOLE_ALPHA = 0.35f;
+    private const float PAUSED_ALPHA = 0.35f;
     private const float FLASH_TIME = 0.04f;
     private const float FIRING_FACE_TIME = 0.4f;
+    private const float PARRIED_FACE_TIME = 0.4f;
     private const float RECOIL = 4f;
     private const float RECOIL_RECOVERY = 50f; // Units per second
     private const float BOB_WIDTH = 4f;
@@ -14,10 +15,11 @@ public class DoomHud : MonoBehaviour
     private const float BOB_FREQUENCY = 7f;
     private const float GLANCE_STEP_TIME = 0.45f;
 
-    [SerializeField] private PlayerDoomMode m_PlayerDoomMode;
     [SerializeField] private PlayerAmmo m_PlayerAmmo;
     [SerializeField] private PlayerHealth m_PlayerHealth;
     [SerializeField] private PlayerGun m_PlayerGun;
+    [SerializeField] private PlayerFists m_PlayerFists;
+    [SerializeField] private PlayerParry m_PlayerParry;
     [SerializeField] private CharacterController m_CharacterController;
 
     [SerializeField] private CanvasGroup m_CanvasGroup;
@@ -26,18 +28,23 @@ public class DoomHud : MonoBehaviour
     [SerializeField] private Image m_WeaponImage;
     [SerializeField] private Sprite[] m_WeaponFrames;
     [SerializeField] private RectTransform m_MuzzleFlash; // Behind the weapon, so it peeks out of the barrels
+    [SerializeField] private RectTransform m_Fists;
     [SerializeField] private Image m_FaceImage;
     [SerializeField] private Sprite[] m_FaceFrames; // The first one is the resting face
     [SerializeField] private Vector2 m_GlanceInterval = new(2.5f, 5.5f);
     [SerializeField] private Sprite m_FiringFace;
+    [SerializeField] private Sprite m_ParriedFace;
 
     private Vector2 m_WeaponPosition;
     private Vector2 m_FlashPosition;
+    private Vector2 m_FistsPosition;
     private int m_WeaponFrame;
     private float m_Recoil;
     private float m_BobTime;
     private float m_FlashEndTime;
+    private float m_FaceTime; // Ignores the time scale, but stops with the pause
     private float m_FiringEndTime;
+    private float m_ParriedEndTime;
     private float m_NextGlanceTime;
     private int m_LookSteps;
 
@@ -45,6 +52,7 @@ public class DoomHud : MonoBehaviour
     {
         m_WeaponPosition = m_WeaponImage.rectTransform.anchoredPosition;
         m_FlashPosition = m_MuzzleFlash.anchoredPosition;
+        m_FistsPosition = m_Fists.anchoredPosition;
     }
 
     private void OnEnable()
@@ -52,6 +60,9 @@ public class DoomHud : MonoBehaviour
         m_PlayerAmmo.OnAmmoChanged += RefreshAmmo;
         m_PlayerHealth.OnHealthChanged += RefreshHealth;
         m_PlayerGun.OnShot += OnShot;
+        m_PlayerFists.OnPunch += OnPunch;
+        m_PlayerFists.OnSelectionChanged += RefreshWeapon;
+        m_PlayerParry.OnParried += OnParried;
 
         // Ammo and health can change while the HUD is off
         RefreshAmmo();
@@ -59,7 +70,9 @@ public class DoomHud : MonoBehaviour
         m_Recoil = 0f;
         m_FlashEndTime = 0f;
         m_FiringEndTime = 0f;
+        m_ParriedEndTime = 0f;
         ScheduleGlance();
+        RefreshWeapon();
         m_MuzzleFlash.gameObject.SetActive(false);
     }
 
@@ -68,12 +81,15 @@ public class DoomHud : MonoBehaviour
         m_PlayerAmmo.OnAmmoChanged -= RefreshAmmo;
         m_PlayerHealth.OnHealthChanged -= RefreshHealth;
         m_PlayerGun.OnShot -= OnShot;
+        m_PlayerFists.OnPunch -= OnPunch;
+        m_PlayerFists.OnSelectionChanged -= RefreshWeapon;
+        m_PlayerParry.OnParried -= OnParried;
     }
 
     private void Update()
     {
-        m_CanvasGroup.alpha = m_PlayerDoomMode.IsConsoleOpen ? CONSOLE_ALPHA : 1f;
-        m_MuzzleFlash.gameObject.SetActive(Time.unscaledTime < m_FlashEndTime);
+        m_CanvasGroup.alpha = GamePause.IsPaused ? PAUSED_ALPHA : 1f;
+        m_MuzzleFlash.gameObject.SetActive(Time.time < m_FlashEndTime);
         MoveWeapon();
         UpdateFace();
     }
@@ -88,14 +104,31 @@ public class DoomHud : MonoBehaviour
         m_HealthText.text = $"{Mathf.CeilToInt(100f * m_PlayerHealth.Health / m_PlayerHealth.MaxHealth)}%";
     }
 
+    private void RefreshWeapon()
+    {
+        m_WeaponImage.gameObject.SetActive(!m_PlayerFists.IsSelected);
+        m_Fists.gameObject.SetActive(m_PlayerFists.IsSelected);
+        m_FlashEndTime = 0f;
+    }
+
+    private void OnPunch(bool isRightHand, bool isWave)
+    {
+        m_FiringEndTime = m_FaceTime + FIRING_FACE_TIME;
+    }
+
+    private void OnParried()
+    {
+        m_ParriedEndTime = m_FaceTime + PARRIED_FACE_TIME;
+    }
+
     private void OnShot()
     {
         m_WeaponFrame = (m_WeaponFrame + 1) % m_WeaponFrames.Length;
         m_WeaponImage.sprite = m_WeaponFrames[m_WeaponFrame];
         m_Recoil = RECOIL;
         // Every other shot, a flash on all of them is tiring to look at
-        if (m_WeaponFrame == 0) m_FlashEndTime = Time.unscaledTime + FLASH_TIME;
-        m_FiringEndTime = Time.unscaledTime + FIRING_FACE_TIME;
+        if (m_WeaponFrame == 0) m_FlashEndTime = Time.time + FLASH_TIME;
+        m_FiringEndTime = m_FaceTime + FIRING_FACE_TIME;
     }
 
     // Only moves down from the start position, so the cut off arms never show
@@ -115,19 +148,23 @@ public class DoomHud : MonoBehaviour
         offset.y -= m_Recoil;
         m_WeaponImage.rectTransform.anchoredPosition = m_WeaponPosition + offset;
         m_MuzzleFlash.anchoredPosition = m_FlashPosition + offset;
+        m_Fists.anchoredPosition = m_FistsPosition + offset;
     }
 
     private void UpdateFace()
     {
-        if (Time.unscaledTime < m_FiringEndTime)
+        if (!GamePause.IsPaused) m_FaceTime += Time.unscaledDeltaTime;
+
+        bool hasParried = m_FaceTime < m_ParriedEndTime;
+        if (hasParried || m_FaceTime < m_FiringEndTime)
         {
-            m_FaceImage.sprite = m_FiringFace;
+            m_FaceImage.sprite = hasParried ? m_ParriedFace : m_FiringFace;
             ScheduleGlance();
             return;
         }
 
         // Negative until the glance starts
-        int step = Mathf.FloorToInt((Time.unscaledTime - m_NextGlanceTime) / GLANCE_STEP_TIME);
+        int step = Mathf.FloorToInt((m_FaceTime - m_NextGlanceTime) / GLANCE_STEP_TIME);
         if (step > m_LookSteps) ScheduleGlance();
 
         m_FaceImage.sprite = m_FaceFrames[GetFaceFrame(step)];
@@ -143,7 +180,7 @@ public class DoomHud : MonoBehaviour
 
     private void ScheduleGlance()
     {
-        m_NextGlanceTime = Time.unscaledTime + Random.Range(m_GlanceInterval.x, m_GlanceInterval.y);
+        m_NextGlanceTime = m_FaceTime + Random.Range(m_GlanceInterval.x, m_GlanceInterval.y);
         m_LookSteps = 2 * Random.Range(1, 4);
     }
 }
