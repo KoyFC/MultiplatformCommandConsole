@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class PlayerInputController : MonoBehaviour
@@ -11,11 +12,17 @@ public class PlayerInputController : MonoBehaviour
     public event Action<Vector2> OnMoveInputChanged;
 
     [SerializeField] private InputActionReference m_AttackActionReference;
-    public event Action<bool> OnAttackInput; // usesCursor
+    private InputDevice m_AttackDevice;
     // A touch tap is pressed and released in the same frame
     public bool IsAttackHeld => m_InputActive
-        && (m_AttackActionReference.action.IsPressed() || m_AttackActionReference.action.WasPerformedThisFrame());
-    public bool IsAttackFromCursor => m_AttackActionReference.action.activeControl?.device is Pointer or Keyboard;
+        && (m_AttackActionReference.action.IsPressed() || m_AttackActionReference.action.WasPerformedThisFrame())
+        && !IsAttackOverUI;
+    public bool IsAttackFromCursor => AttackDevice is Pointer or Keyboard;
+    // activeControl is already null after a tap
+    private InputDevice AttackDevice => m_AttackActionReference.action.activeControl?.device ?? m_AttackDevice;
+    // Clicking a UI button shouldn't also throw a dart
+    private bool IsAttackOverUI => AttackDevice is Pointer
+        && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
     [SerializeField] private InputActionReference m_BoostActionReference;
     public event Action OnBoostInput;
@@ -122,7 +129,7 @@ public class PlayerInputController : MonoBehaviour
 
     private void OnAttackPerformed(InputAction.CallbackContext context)
     {
-        OnAttackInput?.Invoke(context.control.device is Pointer or Keyboard);
+        m_AttackDevice = context.control.device;
     }
 
     private void OnBoostPerformed(InputAction.CallbackContext context)

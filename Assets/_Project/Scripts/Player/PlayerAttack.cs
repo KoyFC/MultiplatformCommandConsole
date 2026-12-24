@@ -49,15 +49,8 @@ public class PlayerAttack : MonoBehaviour
         m_PlayerBoost = GetComponent<PlayerBoost>();
     }
 
-    private void OnEnable()
-    {
-        m_PlayerInputController.OnAttackInput += OnAttackInput;
-    }
-
     private void OnDisable()
     {
-        m_PlayerInputController.OnAttackInput -= OnAttackInput;
-
         StopAllCoroutines();
         m_HeldDart.SetActive(true);
         m_IsAttacking = false;
@@ -70,11 +63,6 @@ public class PlayerAttack : MonoBehaviour
         if (m_PlayerInputController.IsAttackHeld) TryAttack(m_PlayerInputController.IsAttackFromCursor ? AimSource.Cursor : AimSource.Facing);
 
         if (m_IsAiming) UpdateAim();
-    }
-
-    private void OnAttackInput(bool usesCursor)
-    {
-        TryAttack(usesCursor ? AimSource.Cursor : AimSource.Facing);
     }
 
     private void TryAttack(AimSource aimSource)
