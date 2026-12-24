@@ -15,6 +15,6 @@ public class AmmoDrop : MonoBehaviour
         if (Physics.Raycast(position, Vector3.down, out RaycastHit hit, Mathf.Infinity, m_GroundLayers, QueryTriggerInteraction.Ignore))
             position = hit.point;
 
-        Instantiate(m_PickupPrefab, position, Quaternion.identity);
+        PrefabPool.Get(m_PickupPrefab, position, Quaternion.identity);
     }
 }

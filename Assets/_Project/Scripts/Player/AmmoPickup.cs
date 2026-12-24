@@ -7,6 +7,11 @@ public class AmmoPickup : MonoBehaviour
 
     private bool m_IsTaken;
 
+    private void OnEnable()
+    {
+        m_IsTaken = false;
+    }
+
     private void Update()
     {
         transform.Rotate(0f, m_SpinSpeed * Time.deltaTime, 0f);
@@ -18,6 +23,6 @@ public class AmmoPickup : MonoBehaviour
         m_IsTaken = true;
 
         ammo.Add(m_Amount);
-        Destroy(gameObject);
+        PrefabPool.Release(this);
     }
 }
