@@ -36,6 +36,17 @@ public static class HelpParameters
     public const string Command = "command";
 }
 
+public static class LevelParameters
+{
+    public const string Level = "level";
+}
+
+public static class ModeParameters
+{
+    public const string Mode = "mode";
+    public const string Round = "round";
+}
+
 public static class SpeedParameters
 {
     public const string Speed = "speed";

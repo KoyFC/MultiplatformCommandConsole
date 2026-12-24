@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6759464279033633505}
   - component: {fileID: 7513465675946059093}
   - component: {fileID: 5241416581999686072}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Box
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 4677626132623922813}
   - component: {fileID: 6491037470650356281}
   - component: {fileID: 6270327421581314290}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: AmmoPickup
   m_TagString: Untagged
   m_Icon: {fileID: 0}

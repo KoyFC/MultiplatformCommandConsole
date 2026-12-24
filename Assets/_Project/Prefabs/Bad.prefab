@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 2453016183018791705}
   - component: {fileID: 8078056322775541409}
   - component: {fileID: 7954645710880078811}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Bad
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -93,7 +93,7 @@ MonoBehaviour:
   m_Speed: 0.6
   m_Damage: 80
   m_DamageInterval: 1
-  m_ContactDistance: 5.35
+  m_ContactDistance: 4.4
   m_HoverHeight: 3.2
   m_TiltsWithCamera: 0
   m_JumpDistance: 6
@@ -118,8 +118,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 3
-  m_Height: 10
+  m_Radius: 3.7
+  m_Height: 10.8
   m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &8078056322775541409
@@ -136,6 +136,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AmmoDrop
   m_PickupPrefab: {fileID: 6491037470650356281, guid: 0dcdb18bfab9f6c69a52cc598b003192, type: 3}
   m_Chance: 0.25
+  m_GroundLayers:
+    serializedVersion: 2
+    m_Bits: 1
 --- !u!114 &7954645710880078811
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -162,7 +165,7 @@ GameObject:
   - component: {fileID: 6927832250208024886}
   - component: {fileID: 4839894729644675756}
   - component: {fileID: 6517890221547167150}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}

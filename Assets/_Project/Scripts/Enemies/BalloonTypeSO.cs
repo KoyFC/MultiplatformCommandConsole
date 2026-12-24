@@ -23,6 +23,7 @@ public class BalloonTypeSO : ScriptableObject
     public Balloon Prefab => m_Prefab;
     public Color Color => m_Color;
     public int Health => m_Health;
+    public bool IsBlimp => m_Health > 1;
     public float Speed => m_Speed;
     public int Damage => m_Damage;
     public IReadOnlyList<Child> Children => m_Children;

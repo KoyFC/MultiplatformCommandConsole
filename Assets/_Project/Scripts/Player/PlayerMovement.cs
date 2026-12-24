@@ -1,11 +1,13 @@
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController), typeof(PlayerInputController), typeof(PlayerDoomMode))]
+[RequireComponent(typeof(PlayerBoost))]
 public class PlayerMovement : MonoBehaviour
 {
     private CharacterController m_CharacterController;
     private PlayerInputController m_PlayerInputController;
     private PlayerDoomMode m_PlayerDoomMode;
+    private PlayerBoost m_PlayerBoost;
 
     [SerializeField] private float m_MoveSpeed = 5f;
     [SerializeField] private float m_TurnSpeed = 720f; // Degrees per second
@@ -24,6 +26,7 @@ public class PlayerMovement : MonoBehaviour
         m_CharacterController = GetComponent<CharacterController>();
         m_PlayerInputController = GetComponent<PlayerInputController>();
         m_PlayerDoomMode = GetComponent<PlayerDoomMode>();
+        m_PlayerBoost = GetComponent<PlayerBoost>();
     }
 
     private void Update()
@@ -34,7 +37,7 @@ public class PlayerMovement : MonoBehaviour
         // Move relative to the view's Y rotation
         float viewYaw = m_PlayerDoomMode.IsActive ? transform.eulerAngles.y : Camera.main.transform.eulerAngles.y;
         Vector3 moveDirection = Quaternion.Euler(0f, viewYaw, 0f) * localDirection;
-        Vector3 velocity = moveDirection * m_MoveSpeed + Vector3.down * m_Gravity;
+        Vector3 velocity = moveDirection * (m_MoveSpeed * m_PlayerBoost.MoveSpeedMultiplier) + Vector3.down * m_Gravity;
         m_CharacterController.Move(velocity * Time.deltaTime);
 
         // The doom camera turns with the player, so strafing would spin forever

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 637777093534274453}
   - component: {fileID: 1941790247101405438}
   - component: {fileID: 6081190498924149480}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Dart
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -95,6 +95,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa9dd012076b9a0698fcd288a05df381, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DartProjectile
+  m_EnemyLayers:
+    serializedVersion: 2
+    m_Bits: 64
   m_Speed: 15
   m_Lifetime: 5
   m_StuckLifetime: 3
@@ -153,6 +156,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e274345f7bea9035f939a72687ff2195, type: 3}
       propertyPath: m_Name
       value: Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e274345f7bea9035f939a72687ff2195, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,17 +9,31 @@ public class Balloon : MonoBehaviour, IDamageable
     [SerializeField] private MeshRenderer m_Body;
     [SerializeField] private float m_ReleaseRadius = 1.2f;
 
+    private static readonly List<Balloon> s_Active = new List<Balloon>();
+
     private EnemyChase m_EnemyChase;
     private AmmoDrop m_AmmoDrop;
     private int m_Health;
 
     public BalloonTypeSO Type => m_Type;
+    public static IReadOnlyList<Balloon> Active => s_Active;
+    public static event Action<BalloonTypeSO> OnPopped;
 
     private void Awake()
     {
         m_EnemyChase = GetComponent<EnemyChase>();
         m_AmmoDrop = GetComponent<AmmoDrop>();
         SetType(m_Type);
+    }
+
+    private void OnEnable()
+    {
+        s_Active.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        s_Active.Remove(this);
     }
 
     // Shows the color in the editor too
@@ -32,6 +47,9 @@ public class Balloon : MonoBehaviour, IDamageable
         m_Type = type;
         name = type.name;
         m_Health = type.Health;
+        // Only the blimps get tougher, the other balloons stay at one hit per layer
+        if (type.IsBlimp && EnemySpawner.Instance != null)
+            m_Health = Mathf.CeilToInt(type.Health * EnemySpawner.Instance.HealthMultiplier);
         m_EnemyChase.SetStats(type.Speed, type.Damage);
         ApplyColor();
     }
@@ -45,9 +63,12 @@ public class Balloon : MonoBehaviour, IDamageable
         if (m_Health <= 0) Pop(-m_Health);
     }
 
-    // The damage left over goes on to the children, so a strong hit pops several layers
+    // The damage left over goes on to the children, so a strong hit pops several layers. The blimps absorb it
     private void Pop(int extraDamage)
     {
+        if (m_Type.IsBlimp) extraDamage = 0;
+
+        OnPopped?.Invoke(m_Type); // Before SetType changes it
         List<BalloonTypeSO> children = GetChildren();
         if (children.Count == 0) m_AmmoDrop.TryDrop();
 

@@ -4,10 +4,12 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class EnemyChase : MonoBehaviour
 {
+    private const float HEIGHT_TOLERANCE = 0.01f;
+
     [SerializeField] private float m_Speed = 1f;
     [SerializeField] private int m_Damage = 40;
     [SerializeField] private float m_DamageInterval = 1f;
-    [Tooltip("From the center of the enemy to the surface of the player.")]
+    [Tooltip("From the center of the enemy to the surface of the player. Smaller than the model, the collider is only for the shots.")]
     [SerializeField] private float m_ContactDistance = 0.75f;
     [SerializeField] private float m_HoverHeight = 0.9f;
     [Tooltip("Tilts as much as the camera, so its lower part is visible from above.")]
@@ -18,12 +20,16 @@ public class EnemyChase : MonoBehaviour
     [SerializeField, Min(0f)] private float m_JumpHeight = 1.5f;
     [SerializeField, Min(0.1f)] private float m_JumpDuration = 0.7f;
 
+    public float HoverHeight => m_HoverHeight;
+
     private Rigidbody m_Rigidbody;
     private Transform m_Camera;
+    private EnemySpawner m_Spawner;
     private Collider m_PlayerCollider;
     private IDamageable m_Player;
     private float m_NextDamageTime;
     private float m_JumpEndTime;
+    private float m_CurrentJumpDistance;
 
     private void Awake()
     {
@@ -41,6 +47,8 @@ public class EnemyChase : MonoBehaviour
     // Not in Awake, the player may not be registered yet
     private void Start()
     {
+        m_Spawner = EnemySpawner.Instance;
+
         KommandEntity player = KommandEntityRegistry.Players.FirstOrDefault();
         if (player == null) return;
 
@@ -52,6 +60,16 @@ public class EnemyChase : MonoBehaviour
     {
         m_Speed = speed;
         m_Damage = damage;
+    }
+
+    // Takes the center, a balloon that was just spawned doesn't know the player yet
+    public void PushAway(Vector3 center, float minDistance)
+    {
+        Vector3 offset = m_Rigidbody.position - center;
+        offset.y = 0f;
+
+        float missingDistance = minDistance - offset.magnitude;
+        if (missingDistance > 0f) Jump(missingDistance);
     }
 
     private void FixedUpdate()
@@ -72,20 +90,39 @@ public class EnemyChase : MonoBehaviour
             return;
         }
 
-        m_Rigidbody.excludeLayers = 0;
+        float heightError = player.min.y + m_HoverHeight - position.y;
+        bool isAtHeight = Mathf.Abs(heightError) < HEIGHT_TOLERANCE;
+        SetPushable(isAtHeight);
 
         // Distance instead of collision events, which a still CharacterController doesn't raise
         bool isTouching = Vector3.Distance(player.ClosestPoint(position), position) <= m_ContactDistance;
 
-        Vector3 velocity = isTouching ? Vector3.zero : direction * m_Speed;
-        velocity.y = Mathf.Clamp(player.min.y + m_HoverHeight - position.y, -1f, 1f) * m_Speed;
+        float speed = m_Spawner == null ? m_Speed : m_Speed * m_Spawner.SpeedMultiplier;
+        Vector3 velocity = isTouching ? Vector3.zero : direction * speed;
+        if (!isAtHeight) velocity.y = Mathf.Clamp(heightError / Time.fixedDeltaTime, -m_Speed, m_Speed);
         m_Rigidbody.linearVelocity = velocity;
 
         if (!isTouching || Time.time < m_NextDamageTime) return;
         m_NextDamageTime = Time.time + m_DamageInterval;
-        m_JumpEndTime = Time.time + m_JumpDuration;
-        m_Rigidbody.excludeLayers = ~0; // Nothing blocks the jump but bullets still hit
+        Jump(m_JumpDistance);
         m_Player.TakeDamage(m_Damage);
+    }
+
+    private void Jump(float distance)
+    {
+        m_CurrentJumpDistance = distance;
+        m_JumpEndTime = Time.time + m_JumpDuration;
+        SetPushable(false);
+    }
+
+    // The enemies only push each other sideways, or in a crowd some would sink into the ground.
+    // Nothing blocks the ones that change their height, but bullets still hit them
+    private void SetPushable(bool pushable)
+    {
+        m_Rigidbody.excludeLayers = pushable ? 0 : ~0;
+        m_Rigidbody.constraints = pushable
+            ? RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionY
+            : RigidbodyConstraints.FreezeRotation;
     }
 
     private Quaternion GetRotation(Vector3 direction)
@@ -98,7 +135,7 @@ public class EnemyChase : MonoBehaviour
 
     private Vector3 GetJumpVelocity(Vector3 direction)
     {
-        Vector3 velocity = -direction * m_JumpDistance / m_JumpDuration;
+        Vector3 velocity = -direction * m_CurrentJumpDistance / m_JumpDuration;
 
         // Goes from 1 to -1, up in the first half and down in the second
         float vertical = 2f * (m_JumpEndTime - Time.time) / m_JumpDuration - 1f;
