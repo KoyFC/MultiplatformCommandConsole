@@ -7,7 +7,7 @@ public class EnemyChase : MonoBehaviour
     [SerializeField] private float m_Speed = 1f;
     [SerializeField] private int m_Damage = 40;
     [SerializeField] private float m_DamageInterval = 1f;
-    [Tooltip("From the center of the enemy to the surface of the player.")]
+    [Tooltip("From the center of the enemy to the surface of the player. Smaller than the model, the collider is only for the shots.")]
     [SerializeField] private float m_ContactDistance = 0.75f;
     [SerializeField] private float m_HoverHeight = 0.9f;
     [Tooltip("Tilts as much as the camera, so its lower part is visible from above.")]

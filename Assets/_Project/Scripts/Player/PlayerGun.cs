@@ -12,6 +12,7 @@ public class PlayerGun : MonoBehaviour
     [SerializeField] private float m_ShotRadius = 0.1f;
     [SerializeField] private LayerMask m_HitLayers;
 
+    private readonly Collider[] m_Overlaps = new Collider[1];
     private CharacterController m_CharacterController;
     private PlayerInputController m_PlayerInputController;
     private PlayerDoomMode m_PlayerDoomMode;
@@ -48,8 +49,14 @@ public class PlayerGun : MonoBehaviour
         Vector3 bottom = top;
         bottom.y = m_CharacterController.bounds.min.y + m_ShotRadius + GROUND_CLEARANCE;
 
-        if (Physics.CapsuleCast(bottom, top, m_ShotRadius, transform.forward, out RaycastHit hit, m_Range, m_HitLayers, QueryTriggerInteraction.Ignore))
-            hit.collider.GetComponentInParent<IDamageable>()?.TakeDamage(m_PlayerLevel.Damage);
+        // The cast ignores what it already touches at the start, like an enemy on top of the player
+        Collider target = null;
+        if (Physics.OverlapCapsuleNonAlloc(bottom, top, m_ShotRadius, m_Overlaps, m_HitLayers, QueryTriggerInteraction.Ignore) > 0)
+            target = m_Overlaps[0];
+        else if (Physics.CapsuleCast(bottom, top, m_ShotRadius, transform.forward, out RaycastHit hit, m_Range, m_HitLayers, QueryTriggerInteraction.Ignore))
+            target = hit.collider;
+
+        if (target != null) target.GetComponentInParent<IDamageable>()?.TakeDamage(m_PlayerLevel.Damage);
 
         OnShot?.Invoke();
     }

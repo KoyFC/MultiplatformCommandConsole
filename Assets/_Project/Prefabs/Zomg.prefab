@@ -93,7 +93,7 @@ MonoBehaviour:
   m_Speed: 0.8
   m_Damage: 60
   m_DamageInterval: 1
-  m_ContactDistance: 3.2
+  m_ContactDistance: 2.5
   m_HoverHeight: 1.55
   m_TiltsWithCamera: 0
   m_JumpDistance: 6
@@ -118,8 +118,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1.35
-  m_Height: 5.73
+  m_Radius: 2
+  m_Height: 6.3
   m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &8078056322775541409

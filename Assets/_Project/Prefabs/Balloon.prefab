@@ -93,7 +93,7 @@ MonoBehaviour:
   m_Speed: 1
   m_Damage: 40
   m_DamageInterval: 1
-  m_ContactDistance: 0.75
+  m_ContactDistance: 0.3
   m_HoverHeight: 0.9
   m_TiltsWithCamera: 1
   m_JumpDistance: 6
@@ -118,7 +118,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.45
+  m_Radius: 0.7
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &3894739682332669890
 MonoBehaviour:
