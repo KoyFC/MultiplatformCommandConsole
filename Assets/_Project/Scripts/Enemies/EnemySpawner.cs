@@ -18,8 +18,8 @@ public class EnemySpawner : Singleton<EnemySpawner>
     private const int REPEATED_ROUNDS = 10; // After the last round, the last ones repeat
     private const float LAP_GROWTH = 0.5f;
     private const int SPEED_ROUNDS = 5; // The speed grows each time this many rounds pass
-    private const float SPEED_GROWTH = 0.05f;
-    private const float MAX_SPEED_MULTIPLIER = 1.3f; // The fastest balloon stays slower than the player
+    private const float SPEED_GROWTH = 0.1f;
+    private const float MAX_SPEED_MULTIPLIER = 2f;
 
     private static SpawnMode s_Mode; // Kept when the scene reloads, so dying stays in the same mode
 
