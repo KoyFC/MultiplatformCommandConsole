@@ -67,6 +67,14 @@ public class EnemyChase : MonoBehaviour
         m_JumpDistance = jumpDistance;
     }
 
+    public static void PushAllAway(Vector3 center, float minDistance)
+    {
+        foreach (Balloon balloon in Balloon.Active)
+        {
+            balloon.GetComponent<EnemyChase>().PushAway(center, minDistance);
+        }
+    }
+
     // Takes the center, a balloon that was just spawned doesn't know the player yet
     public void PushAway(Vector3 center, float minDistance)
     {

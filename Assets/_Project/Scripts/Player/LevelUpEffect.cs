@@ -5,9 +5,6 @@ public class LevelUpEffect : MonoBehaviour
 {
     [SerializeField] private ParticleSystem m_Particles; // Its children play with it
     [SerializeField, Min(0f)] private float m_MinEnemyDistance = 6f;
-    [SerializeField] private LayerMask m_EnemyLayers;
-
-    private readonly Collider[] m_Hits = new Collider[256];
 
     private PlayerLevel m_PlayerLevel;
 
@@ -42,12 +39,6 @@ public class LevelUpEffect : MonoBehaviour
         m_Particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         m_Particles.Play();
 
-        int count = Physics.OverlapSphereNonAlloc(transform.position, m_MinEnemyDistance, m_Hits, m_EnemyLayers, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < count; i++)
-        {
-            Rigidbody body = m_Hits[i].attachedRigidbody;
-            if (body != null && body.TryGetComponent(out EnemyChase enemy))
-                enemy.PushAway(transform.position, m_MinEnemyDistance);
-        }
+        EnemyChase.PushAllAway(transform.position, m_MinEnemyDistance);
     }
 }
