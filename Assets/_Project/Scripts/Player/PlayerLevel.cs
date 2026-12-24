@@ -7,6 +7,7 @@ public class PlayerLevel : MonoBehaviour
 
     [SerializeField, Min(1)] private int m_BaseXpCost = 10;
     [SerializeField, Min(0)] private int m_XpCostPerLevel = 5;
+    [SerializeField, Min(1)] private int m_LevelsPerDamage = 5;
     [SerializeField, Min(0f)] private float m_FireRateStep = 0.1f;
     [Tooltip("Throwing darts is slower than the gun, so it improves faster.")]
     [SerializeField, Min(0f)] private float m_ThrowRateStep = 0.3f;
@@ -67,13 +68,12 @@ public class PlayerLevel : MonoBehaviour
         if (hasLeveledUp) OnLevelUp?.Invoke();
     }
 
-    // Even levels improve the damage and odd ones the fire rate, until it reaches its limit. All of them improve the range
+    // The fire rate and the range have a limit, the damage grows forever
     private void UpdateStats()
     {
-        int oddLevels = (Level - 1) / 2;
-        Damage = 1 + Level / 2 + Mathf.Max(0, oddLevels - m_MaxFireRateSteps);
+        Damage = 1 + Level / m_LevelsPerDamage;
 
-        int fireRateSteps = Mathf.Min(oddLevels, m_MaxFireRateSteps);
+        int fireRateSteps = Mathf.Min((Level - 1) / 2, m_MaxFireRateSteps);
         FireRateMultiplier = 1f + m_FireRateStep * fireRateSteps;
         ThrowRateMultiplier = 1f + m_ThrowRateStep * fireRateSteps;
         RangeMultiplier = 1f + m_RangeStep * Mathf.Min(Level - 1, m_MaxRangeSteps);
