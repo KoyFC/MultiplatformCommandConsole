@@ -64,10 +64,17 @@ public sealed class KommandAutocomplete : KommandConsoleModule
         Refresh();
     }
 
-    // Inserts the selected match. Pressing Tab again right after a completion selects the next one
+    // Inserts the selected match. Pressing Tab again right after a completion selects the next one.
+    // A single match has nothing to cycle through, so it adds a space to move on to the next parameter
     private void CompleteWord()
     {
         if (m_Matches.Count == 0) return;
+
+        if (m_Matches.Count == 1)
+        {
+            OnInputCompleted?.Invoke($"{GetCompletedInput()} ");
+            return;
+        }
 
         if (IsCycling(Console.InputText))
             m_MatchIndex = (m_MatchIndex + 1) % m_Matches.Count;
