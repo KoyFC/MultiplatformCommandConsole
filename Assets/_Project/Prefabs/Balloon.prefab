@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 6321587926513191463}
   - component: {fileID: 3894739682332669890}
   - component: {fileID: 2008773901749997265}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Balloon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -134,6 +134,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AmmoDrop
   m_PickupPrefab: {fileID: 6491037470650356281, guid: 0dcdb18bfab9f6c69a52cc598b003192, type: 3}
   m_Chance: 0.25
+  m_GroundLayers:
+    serializedVersion: 2
+    m_Bits: 1
 --- !u!114 &2008773901749997265
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -160,7 +163,7 @@ GameObject:
   - component: {fileID: 2307397003110136187}
   - component: {fileID: 506813491168852757}
   - component: {fileID: 5791016204398222367}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 637777093534274453}
   - component: {fileID: 1941790247101405438}
   - component: {fileID: 6081190498924149480}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Dart
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -153,6 +153,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e274345f7bea9035f939a72687ff2195, type: 3}
       propertyPath: m_Name
       value: Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e274345f7bea9035f939a72687ff2195, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
