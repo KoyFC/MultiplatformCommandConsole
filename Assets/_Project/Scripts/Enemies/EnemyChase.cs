@@ -18,12 +18,15 @@ public class EnemyChase : MonoBehaviour
     [SerializeField, Min(0f)] private float m_JumpHeight = 1.5f;
     [SerializeField, Min(0.1f)] private float m_JumpDuration = 0.7f;
 
+    public float HoverHeight => m_HoverHeight;
+
     private Rigidbody m_Rigidbody;
     private Transform m_Camera;
     private Collider m_PlayerCollider;
     private IDamageable m_Player;
     private float m_NextDamageTime;
     private float m_JumpEndTime;
+    private float m_CurrentJumpDistance;
 
     private void Awake()
     {
@@ -52,6 +55,16 @@ public class EnemyChase : MonoBehaviour
     {
         m_Speed = speed;
         m_Damage = damage;
+    }
+
+    // Takes the center, a balloon that was just spawned doesn't know the player yet
+    public void PushAway(Vector3 center, float minDistance)
+    {
+        Vector3 offset = m_Rigidbody.position - center;
+        offset.y = 0f;
+
+        float missingDistance = minDistance - offset.magnitude;
+        if (missingDistance > 0f) Jump(missingDistance);
     }
 
     private void FixedUpdate()
@@ -83,9 +96,15 @@ public class EnemyChase : MonoBehaviour
 
         if (!isTouching || Time.time < m_NextDamageTime) return;
         m_NextDamageTime = Time.time + m_DamageInterval;
+        Jump(m_JumpDistance);
+        m_Player.TakeDamage(m_Damage);
+    }
+
+    private void Jump(float distance)
+    {
+        m_CurrentJumpDistance = distance;
         m_JumpEndTime = Time.time + m_JumpDuration;
         m_Rigidbody.excludeLayers = ~0; // Nothing blocks the jump but bullets still hit
-        m_Player.TakeDamage(m_Damage);
     }
 
     private Quaternion GetRotation(Vector3 direction)
@@ -98,7 +117,7 @@ public class EnemyChase : MonoBehaviour
 
     private Vector3 GetJumpVelocity(Vector3 direction)
     {
-        Vector3 velocity = -direction * m_JumpDistance / m_JumpDuration;
+        Vector3 velocity = -direction * m_CurrentJumpDistance / m_JumpDuration;
 
         // Goes from 1 to -1, up in the first half and down in the second
         float vertical = 2f * (m_JumpEndTime - Time.time) / m_JumpDuration - 1f;
