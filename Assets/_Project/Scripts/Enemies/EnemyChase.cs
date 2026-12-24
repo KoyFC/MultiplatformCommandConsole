@@ -4,6 +4,8 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class EnemyChase : MonoBehaviour
 {
+    private const float HEIGHT_TOLERANCE = 0.01f;
+
     [SerializeField] private float m_Speed = 1f;
     [SerializeField] private int m_Damage = 40;
     [SerializeField] private float m_DamageInterval = 1f;
@@ -85,13 +87,15 @@ public class EnemyChase : MonoBehaviour
             return;
         }
 
-        m_Rigidbody.excludeLayers = 0;
+        float heightError = player.min.y + m_HoverHeight - position.y;
+        bool isAtHeight = Mathf.Abs(heightError) < HEIGHT_TOLERANCE;
+        SetPushable(isAtHeight);
 
         // Distance instead of collision events, which a still CharacterController doesn't raise
         bool isTouching = Vector3.Distance(player.ClosestPoint(position), position) <= m_ContactDistance;
 
         Vector3 velocity = isTouching ? Vector3.zero : direction * m_Speed;
-        velocity.y = Mathf.Clamp(player.min.y + m_HoverHeight - position.y, -1f, 1f) * m_Speed;
+        if (!isAtHeight) velocity.y = Mathf.Clamp(heightError / Time.fixedDeltaTime, -m_Speed, m_Speed);
         m_Rigidbody.linearVelocity = velocity;
 
         if (!isTouching || Time.time < m_NextDamageTime) return;
@@ -104,7 +108,17 @@ public class EnemyChase : MonoBehaviour
     {
         m_CurrentJumpDistance = distance;
         m_JumpEndTime = Time.time + m_JumpDuration;
-        m_Rigidbody.excludeLayers = ~0; // Nothing blocks the jump but bullets still hit
+        SetPushable(false);
+    }
+
+    // The enemies only push each other sideways, or in a crowd some would sink into the ground.
+    // Nothing blocks the ones that change their height, but bullets still hit them
+    private void SetPushable(bool pushable)
+    {
+        m_Rigidbody.excludeLayers = pushable ? 0 : ~0;
+        m_Rigidbody.constraints = pushable
+            ? RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionY
+            : RigidbodyConstraints.FreezeRotation;
     }
 
     private Quaternion GetRotation(Vector3 direction)
