@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-[RequireComponent(typeof(PlayerInputController))]
+[RequireComponent(typeof(PlayerInputController), typeof(PlayerLevel))]
 public class PlayerBoost : MonoBehaviour
 {
     [SerializeField] private ParticleSystem m_Particles; // Loops while the boost is active
@@ -17,6 +17,7 @@ public class PlayerBoost : MonoBehaviour
     [SerializeField, Min(1f)] private float m_MoveSpeedMultiplier = 1.3f;
 
     private PlayerInputController m_PlayerInputController;
+    private PlayerLevel m_PlayerLevel;
     private bool m_IsActive;
 
     public float Charge { get; private set; } = 1f; // From 0 to 1, it can only be used when it is full
@@ -29,16 +30,19 @@ public class PlayerBoost : MonoBehaviour
     private void Awake()
     {
         m_PlayerInputController = GetComponent<PlayerInputController>();
+        m_PlayerLevel = GetComponent<PlayerLevel>();
     }
 
     private void OnEnable()
     {
         m_PlayerInputController.OnBoostInput += TryBoost;
+        m_PlayerLevel.OnLevelUp += Refill;
     }
 
     private void OnDisable()
     {
         m_PlayerInputController.OnBoostInput -= TryBoost;
+        m_PlayerLevel.OnLevelUp -= Refill;
 
         StopAllCoroutines();
         m_Particles.Stop();
@@ -48,7 +52,17 @@ public class PlayerBoost : MonoBehaviour
 
     private void TryBoost()
     {
-        if (Charge >= 1f) StartCoroutine(Boost());
+        if (m_IsActive || Charge < 1f) return;
+
+        StopAllCoroutines(); // The last recharge may still be ending
+        StartCoroutine(Boost());
+    }
+
+    // If the boost is active, it lasts its whole duration again
+    private void Refill()
+    {
+        Charge = 1f;
+        OnChargeChanged?.Invoke();
     }
 
     private IEnumerator Boost()
