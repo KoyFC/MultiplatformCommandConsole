@@ -22,6 +22,7 @@ public class EnemyChase : MonoBehaviour
     [SerializeField, Min(0.1f)] private float m_JumpDuration = 0.7f;
 
     public float HoverHeight => m_HoverHeight;
+    public Vector3 PlayerPosition => m_PlayerCollider != null ? m_PlayerCollider.bounds.center : transform.position;
 
     private Rigidbody m_Rigidbody;
     private Transform m_Camera;

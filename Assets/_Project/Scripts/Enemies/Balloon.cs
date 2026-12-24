@@ -5,6 +5,8 @@ using UnityEngine;
 [RequireComponent(typeof(EnemyChase), typeof(AmmoDrop))]
 public class Balloon : MonoBehaviour, IDamageable
 {
+    private const float MIN_HIT_DISTANCE = 1.2f;
+
     [SerializeField] private BalloonTypeSO m_Type;
     [SerializeField] private MeshRenderer m_Body;
     [SerializeField] private float m_ReleaseRadius = 1.2f;
@@ -13,7 +15,9 @@ public class Balloon : MonoBehaviour, IDamageable
 
     private EnemyChase m_EnemyChase;
     private AmmoDrop m_AmmoDrop;
+    private Collider m_Collider;
     private int m_Health;
+    private int m_LastPopFrame = -1;
 
     public BalloonTypeSO Type => m_Type;
     public static IReadOnlyList<Balloon> Active => s_Active;
@@ -23,6 +27,7 @@ public class Balloon : MonoBehaviour, IDamageable
     {
         m_EnemyChase = GetComponent<EnemyChase>();
         m_AmmoDrop = GetComponent<AmmoDrop>();
+        m_Collider = GetComponent<Collider>();
         SetType(m_Type);
     }
 
@@ -67,6 +72,7 @@ public class Balloon : MonoBehaviour, IDamageable
         else if (amount > 0) // A layer that pops with no damage left over doesn't hit the next one
         {
             ImpactAudio.Play(ImpactSound.BlimpHit);
+            ImpactEffects.PlayHit(m_Collider, GetHitPoint());
         }
     }
 
@@ -74,6 +80,7 @@ public class Balloon : MonoBehaviour, IDamageable
     private void Pop(int extraDamage)
     {
         ImpactAudio.Play(ImpactSound.Pop);
+        PlayPopEffect();
         if (m_Type.IsBlimp) extraDamage = 0;
 
         OnPopped?.Invoke(m_Type); // Before SetType changes it
@@ -99,6 +106,26 @@ public class Balloon : MonoBehaviour, IDamageable
 
         SetType(successor);
         TakeDamage(extraDamage);
+    }
+
+    // Once per frame, a strong hit pops several layers of the same balloon at once
+    private void PlayPopEffect()
+    {
+        if (m_LastPopFrame == Time.frameCount) return;
+
+        m_LastPopFrame = Time.frameCount;
+        Bounds bounds = m_Body.bounds;
+        ImpactEffects.PlayPop(bounds.center, (bounds.extents.x + bounds.extents.y + bounds.extents.z) / 3f);
+    }
+
+    // The collider of a big blimp can reach into the player, and the hit would show on the player
+    private Vector3 GetHitPoint()
+    {
+        Vector3 player = m_EnemyChase.PlayerPosition;
+        Vector3 point = m_Collider.ClosestPoint(player);
+        if (Vector3.Distance(player, point) >= MIN_HIT_DISTANCE) return point;
+
+        return Vector3.MoveTowards(player, m_Body.bounds.center, MIN_HIT_DISTANCE);
     }
 
     private List<BalloonTypeSO> GetChildren()
