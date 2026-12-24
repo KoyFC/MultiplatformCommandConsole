@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ public class Balloon : MonoBehaviour, IDamageable
     private int m_Health;
 
     public BalloonTypeSO Type => m_Type;
+    public static event Action<BalloonTypeSO> OnPopped;
 
     private void Awake()
     {
@@ -48,6 +50,7 @@ public class Balloon : MonoBehaviour, IDamageable
     // The damage left over goes on to the children, so a strong hit pops several layers
     private void Pop(int extraDamage)
     {
+        OnPopped?.Invoke(m_Type); // Before SetType changes it
         List<BalloonTypeSO> children = GetChildren();
         if (children.Count == 0) m_AmmoDrop.TryDrop();
 
