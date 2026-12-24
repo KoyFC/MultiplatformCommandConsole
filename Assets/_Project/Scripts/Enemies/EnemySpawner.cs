@@ -17,6 +17,9 @@ public class EnemySpawner : Singleton<EnemySpawner>
     private const float ROUND_PAUSE = 3f;
     private const int REPEATED_ROUNDS = 10; // After the last round, the last ones repeat
     private const float LAP_GROWTH = 0.5f;
+    private const int SPEED_ROUNDS = 5; // The speed grows each time this many rounds pass
+    private const float SPEED_GROWTH = 0.05f;
+    private const float MAX_SPEED_MULTIPLIER = 1.3f; // The fastest balloon stays slower than the player
 
     private static SpawnMode s_Mode; // Kept when the scene reloads, so dying stays in the same mode
 
@@ -28,13 +31,23 @@ public class EnemySpawner : Singleton<EnemySpawner>
     [SerializeField] private int m_MaxAlive = 20;
 
     private List<List<RoundTable.Group>> m_Rounds;
+    private int m_Round;
     private int m_PendingGroups;
     private float m_ModeStartTime;
     private float m_LapMultiplier = 1f;
 
     public IEnumerable<string> TypeNames => m_Types.Select(type => type.name.ToLowerInvariant());
     public SpawnMode Mode => s_Mode;
-    public int Round { get; private set; }
+    public float SpeedMultiplier { get; private set; } = 1f;
+    public int Round
+    {
+        get => m_Round;
+        private set
+        {
+            m_Round = value;
+            SpeedMultiplier = Mathf.Min(MAX_SPEED_MULTIPLIER, 1f + SPEED_GROWTH * (value / SPEED_ROUNDS));
+        }
+    }
     public int RoundCount => m_Rounds.Count;
     public float HealthMultiplier => s_Mode == SpawnMode.Infinite ? 1f + HEALTH_GROWTH * Minutes : m_LapMultiplier;
     private float Minutes => (Time.time - m_ModeStartTime) / 60f;

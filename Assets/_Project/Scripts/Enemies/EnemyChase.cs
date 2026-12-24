@@ -24,6 +24,7 @@ public class EnemyChase : MonoBehaviour
 
     private Rigidbody m_Rigidbody;
     private Transform m_Camera;
+    private EnemySpawner m_Spawner;
     private Collider m_PlayerCollider;
     private IDamageable m_Player;
     private float m_NextDamageTime;
@@ -46,6 +47,8 @@ public class EnemyChase : MonoBehaviour
     // Not in Awake, the player may not be registered yet
     private void Start()
     {
+        m_Spawner = EnemySpawner.Instance;
+
         KommandEntity player = KommandEntityRegistry.Players.FirstOrDefault();
         if (player == null) return;
 
@@ -94,7 +97,8 @@ public class EnemyChase : MonoBehaviour
         // Distance instead of collision events, which a still CharacterController doesn't raise
         bool isTouching = Vector3.Distance(player.ClosestPoint(position), position) <= m_ContactDistance;
 
-        Vector3 velocity = isTouching ? Vector3.zero : direction * m_Speed;
+        float speed = m_Spawner == null ? m_Speed : m_Speed * m_Spawner.SpeedMultiplier;
+        Vector3 velocity = isTouching ? Vector3.zero : direction * speed;
         if (!isAtHeight) velocity.y = Mathf.Clamp(heightError / Time.fixedDeltaTime, -m_Speed, m_Speed);
         m_Rigidbody.linearVelocity = velocity;
 
