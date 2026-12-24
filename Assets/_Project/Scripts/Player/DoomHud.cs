@@ -17,6 +17,7 @@ public class DoomHud : MonoBehaviour
     [SerializeField] private PlayerAmmo m_PlayerAmmo;
     [SerializeField] private PlayerHealth m_PlayerHealth;
     [SerializeField] private PlayerGun m_PlayerGun;
+    [SerializeField] private PlayerFists m_PlayerFists;
     [SerializeField] private CharacterController m_CharacterController;
 
     [SerializeField] private CanvasGroup m_CanvasGroup;
@@ -25,6 +26,7 @@ public class DoomHud : MonoBehaviour
     [SerializeField] private Image m_WeaponImage;
     [SerializeField] private Sprite[] m_WeaponFrames;
     [SerializeField] private RectTransform m_MuzzleFlash; // Behind the weapon, so it peeks out of the barrels
+    [SerializeField] private RectTransform m_Fists;
     [SerializeField] private Image m_FaceImage;
     [SerializeField] private Sprite[] m_FaceFrames; // The first one is the resting face
     [SerializeField] private Vector2 m_GlanceInterval = new(2.5f, 5.5f);
@@ -32,6 +34,7 @@ public class DoomHud : MonoBehaviour
 
     private Vector2 m_WeaponPosition;
     private Vector2 m_FlashPosition;
+    private Vector2 m_FistsPosition;
     private int m_WeaponFrame;
     private float m_Recoil;
     private float m_BobTime;
@@ -45,6 +48,7 @@ public class DoomHud : MonoBehaviour
     {
         m_WeaponPosition = m_WeaponImage.rectTransform.anchoredPosition;
         m_FlashPosition = m_MuzzleFlash.anchoredPosition;
+        m_FistsPosition = m_Fists.anchoredPosition;
     }
 
     private void OnEnable()
@@ -52,6 +56,8 @@ public class DoomHud : MonoBehaviour
         m_PlayerAmmo.OnAmmoChanged += RefreshAmmo;
         m_PlayerHealth.OnHealthChanged += RefreshHealth;
         m_PlayerGun.OnShot += OnShot;
+        m_PlayerFists.OnPunch += OnPunch;
+        m_PlayerFists.OnSelectionChanged += RefreshWeapon;
 
         // Ammo and health can change while the HUD is off
         RefreshAmmo();
@@ -60,6 +66,7 @@ public class DoomHud : MonoBehaviour
         m_FlashEndTime = 0f;
         m_FiringEndTime = 0f;
         ScheduleGlance();
+        RefreshWeapon();
         m_MuzzleFlash.gameObject.SetActive(false);
     }
 
@@ -68,6 +75,8 @@ public class DoomHud : MonoBehaviour
         m_PlayerAmmo.OnAmmoChanged -= RefreshAmmo;
         m_PlayerHealth.OnHealthChanged -= RefreshHealth;
         m_PlayerGun.OnShot -= OnShot;
+        m_PlayerFists.OnPunch -= OnPunch;
+        m_PlayerFists.OnSelectionChanged -= RefreshWeapon;
     }
 
     private void Update()
@@ -86,6 +95,18 @@ public class DoomHud : MonoBehaviour
     private void RefreshHealth()
     {
         m_HealthText.text = $"{Mathf.CeilToInt(100f * m_PlayerHealth.Health / m_PlayerHealth.MaxHealth)}%";
+    }
+
+    private void RefreshWeapon()
+    {
+        m_WeaponImage.gameObject.SetActive(!m_PlayerFists.IsSelected);
+        m_Fists.gameObject.SetActive(m_PlayerFists.IsSelected);
+        m_FlashEndTime = 0f;
+    }
+
+    private void OnPunch(bool isRightHand, bool isWave)
+    {
+        m_FiringEndTime = m_FaceTime + FIRING_FACE_TIME;
     }
 
     private void OnShot()
@@ -115,6 +136,7 @@ public class DoomHud : MonoBehaviour
         offset.y -= m_Recoil;
         m_WeaponImage.rectTransform.anchoredPosition = m_WeaponPosition + offset;
         m_MuzzleFlash.anchoredPosition = m_FlashPosition + offset;
+        m_Fists.anchoredPosition = m_FistsPosition + offset;
     }
 
     private void UpdateFace()
