@@ -48,7 +48,7 @@ public class Balloon : MonoBehaviour, IDamageable
         name = type.name;
         m_Health = type.Health;
         // Only the blimps get tougher, the other balloons stay at one hit per layer
-        if (type.Health > 1 && EnemySpawner.Instance != null)
+        if (type.IsBlimp && EnemySpawner.Instance != null)
             m_Health = Mathf.CeilToInt(type.Health * EnemySpawner.Instance.HealthMultiplier);
         m_EnemyChase.SetStats(type.Speed, type.Damage);
         ApplyColor();
@@ -63,9 +63,11 @@ public class Balloon : MonoBehaviour, IDamageable
         if (m_Health <= 0) Pop(-m_Health);
     }
 
-    // The damage left over goes on to the children, so a strong hit pops several layers
+    // The damage left over goes on to the children, so a strong hit pops several layers. The blimps absorb it
     private void Pop(int extraDamage)
     {
+        if (m_Type.IsBlimp) extraDamage = 0;
+
         OnPopped?.Invoke(m_Type); // Before SetType changes it
         List<BalloonTypeSO> children = GetChildren();
         if (children.Count == 0) m_AmmoDrop.TryDrop();
