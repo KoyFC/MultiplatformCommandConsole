@@ -52,6 +52,7 @@ Features beyond the requirements.
 - **Music** (`Assets/_Project/Audio/Music`): used for educational purposes only. This project is not affiliated with or endorsed by Ninja Kiwi or id Software.
   - `BloonsMainTheme.ogg`: main theme of *Bloons*, property of Ninja Kiwi.
   - `DoomE1M1.ogg`: *At Doom's Gate* by Bobby Prince, from *DOOM* (1993), property of id Software.
+  - `AuraFarming.ogg`: loop cut from a downloaded "Piccolo aura farming song" file, author unknown.
 
 ## Packaging
 
