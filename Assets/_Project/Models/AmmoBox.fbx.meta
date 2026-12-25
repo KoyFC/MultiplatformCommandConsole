@@ -7,23 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: AmmoDark
-    second: {fileID: 2100000, guid: 7b5bce056786ed536a68387fc5957b5c, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: AmmoGreen
-    second: {fileID: 2100000, guid: a4c3f61cbc7bc1b3cb363d92066e9ac6, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: AmmoMetal
-    second: {fileID: 2100000, guid: d46e5bd2327c2dd469bd174101f5a594, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: AmmoRed
-    second: {fileID: 2100000, guid: 8088429555f5f234eae89917a4f67309, type: 2}
+      name: AmmoBox
+    second: {fileID: 2100000, guid: b064d129f601a06108f949b6cf19b85b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
