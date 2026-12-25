@@ -5,6 +5,8 @@ public class EnemyChase : MonoBehaviour
 {
     private const float HEIGHT_TOLERANCE = 0.01f;
     private const float BASE_JUMP_DISTANCE = 6f; // The height and the duration are for this distance
+    private const float BARRIER_BAND = 0.2f; // Where they stand still, or they would shake at the limit
+    private const float BARRIER_ESCAPE_SPEED = 3f; // The slow ones would take forever to get out
 
     [SerializeField] private float m_Speed = 1f;
     [SerializeField] private int m_Damage = 40;
@@ -25,6 +27,7 @@ public class EnemyChase : MonoBehaviour
 
     private Rigidbody m_Rigidbody;
     private IDamageable m_Self;
+    private Balloon m_Balloon;
     private bool? m_IsPushable; // Unknown until it is first written
     private float m_NextDamageTime;
     private float m_JumpEndTime;
@@ -36,6 +39,7 @@ public class EnemyChase : MonoBehaviour
     {
         m_Rigidbody = GetComponent<Rigidbody>();
         m_Self = GetComponent<IDamageable>();
+        m_Balloon = GetComponent<Balloon>();
     }
 
     // A reused enemy could still be in the middle of a jump
@@ -59,11 +63,11 @@ public class EnemyChase : MonoBehaviour
         m_JumpDistance = jumpDistance;
     }
 
-    public static void PushAllAway(Vector3 center, float minDistance)
+    public static void PushAllAway(Vector3 center, float minDistance, bool isBodyKeptOut = false)
     {
         foreach (EnemyChase enemy in EnemyManager.Instance.Enemies)
         {
-            enemy.PushAway(center, minDistance);
+            enemy.PushAway(center, isBodyKeptOut ? minDistance + enemy.GetBodyOverhang() : minDistance);
         }
     }
 
@@ -80,7 +84,7 @@ public class EnemyChase : MonoBehaviour
     }
 
     // Called by the EnemyManager on each physics step
-    public void Tick(Bounds player, Vector3 cameraUp, float speedMultiplier, IDamageable target, PlayerParry parry)
+    public void Tick(Bounds player, Vector3 cameraUp, float speedMultiplier, float barrierRadius, IDamageable target, PlayerParry parry)
     {
         Vector3 position = m_Rigidbody.position;
         Vector3 direction = player.center - position;
@@ -104,8 +108,14 @@ public class EnemyChase : MonoBehaviour
         bool isTouching = distance <= 0f;
 
         Vector3 velocity = isTouching ? Vector3.zero : direction * (m_Speed * speedMultiplier);
+        if (barrierRadius > 0f) barrierRadius += GetBodyOverhang();
+        if (barrierRadius > 0f && distance <= barrierRadius + BARRIER_BAND)
+            velocity = distance < barrierRadius ? -direction * Mathf.Max(m_Speed * speedMultiplier, BARRIER_ESCAPE_SPEED) : Vector3.zero;
         if (!isAtHeight) velocity.y = Mathf.Clamp(heightError / Time.fixedDeltaTime, -m_Speed, m_Speed);
         m_Rigidbody.linearVelocity = velocity;
+
+        // Nothing gets close enough to attack
+        if (barrierRadius > 0f) return;
 
         float reach = parry != null ? parry.GetReach(position) : 0f;
         if (distance > reach || Time.time < m_NextDamageTime) return;
@@ -113,6 +123,15 @@ public class EnemyChase : MonoBehaviour
         Jump(m_JumpDistance);
         if (parry != null && parry.TryParry(m_Self, m_Rigidbody.position)) return;
         target.TakeDamage(m_Damage);
+    }
+
+    // How far the model sticks out past the contact distance, a lot in the blimps
+    private float GetBodyOverhang()
+    {
+        if (m_Balloon == null) return 0f;
+
+        Vector3 extents = m_Balloon.BodyBounds.extents;
+        return Mathf.Max(0f, Mathf.Max(extents.x, extents.z) - m_ContactDistance);
     }
 
     private void Jump(float distance)

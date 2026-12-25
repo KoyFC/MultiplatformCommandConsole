@@ -42,7 +42,7 @@ public class EnemyManager : LazySingleton<EnemyManager>
         // Backwards, a parry can pop an enemy, which removes it and adds its children
         for (int i = m_Enemies.Count - 1; i >= 0; i--)
         {
-            if (i < m_Enemies.Count) m_Enemies[i].Tick(player, cameraUp, speedMultiplier, m_Player, m_PlayerParry);
+            if (i < m_Enemies.Count) m_Enemies[i].Tick(player, cameraUp, speedMultiplier, 0f, m_Player, m_PlayerParry);
         }
     }
 
