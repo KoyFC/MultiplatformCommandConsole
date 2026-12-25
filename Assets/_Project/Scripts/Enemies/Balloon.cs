@@ -10,6 +10,8 @@ public class Balloon : MonoBehaviour, IDamageable
     [SerializeField] private BalloonTypeSO m_Type;
     [SerializeField] private MeshRenderer m_Body;
     [SerializeField] private float m_ReleaseRadius = 1.2f;
+    [Tooltip("The right one, facing out of the surface. Only the blimps have a face.")]
+    [SerializeField] private Transform m_Cheek;
 
     private static readonly List<Balloon> s_Active = new List<Balloon>();
 
@@ -20,6 +22,11 @@ public class Balloon : MonoBehaviour, IDamageable
     private int m_LastPopFrame = -1;
 
     public BalloonTypeSO Type => m_Type;
+    public Bounds BodyBounds => m_Body.bounds;
+    public Collider Collider => m_Collider;
+    public Transform Cheek => m_Cheek;
+    public BalloonReaction Reaction { get; set; } // Kept by the children that take over this object
+    public float NextSweatTime { get; set; }
     public static IReadOnlyList<Balloon> Active => s_Active;
     public static event Action<BalloonTypeSO> OnPopped;
 
@@ -39,6 +46,7 @@ public class Balloon : MonoBehaviour, IDamageable
     private void OnDisable()
     {
         s_Active.Remove(this);
+        Reaction = BalloonReaction.None; // A reused one reacts again
     }
 
     // Shows the color in the editor too
