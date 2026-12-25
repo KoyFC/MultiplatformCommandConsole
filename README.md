@@ -47,6 +47,7 @@ Features beyond the requirements.
 ## Credits
 
 - **Dart Monkey**, **Super Monkey Fan Club** and **Super Monkey** models and textures (`Assets/_Project/Models/DartMonkey`): from *Bloons TD 6*, property of Ninja Kiwi. Used for educational purposes only. This project is not affiliated with or endorsed by Ninja Kiwi.
+- **Cape** (`Assets/_Project/Models/DartMonkey/Cape.fbx`, `Cape_Diffuse.png`): extracted from [DBFZ - Piccolo](https://sketchfab.com/3d-models/dbfz-piccolo-b9bbfa932859462e9364544213c71e1f) on Sketchfab, a model from *Dragon Ball FighterZ*, property of Bandai Namco and Arc System Works. *Dragon Ball* is by Akira Toriyama / Bird Studio, property of Shueisha and Toei Animation. Used for educational purposes only. This project is not affiliated with or endorsed by any of them.
 - **Noto Sans** (`Assets/_Project/Fonts`): font of the HUD numbers, under the SIL Open Font License 1.1.
 - **Music** (`Assets/_Project/Audio/Music`): used for educational purposes only. This project is not affiliated with or endorsed by Ninja Kiwi or id Software.
   - `BloonsMainTheme.ogg`: main theme of *Bloons*, property of Ninja Kiwi.
