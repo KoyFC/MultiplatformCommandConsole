@@ -5,6 +5,11 @@ public static class AmmoParameters
     public const string Amount = "amount";
 }
 
+public static class AuraParameters
+{
+    public const string Enabled = "enabled";
+}
+
 public static class BalloonParameters
 {
     public const string Type = "type";
