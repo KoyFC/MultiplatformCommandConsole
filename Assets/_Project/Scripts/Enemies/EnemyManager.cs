@@ -10,6 +10,7 @@ public class EnemyManager : LazySingleton<EnemyManager>
     private Collider m_PlayerCollider;
     private IDamageable m_Player;
     private PlayerParry m_PlayerParry;
+    private PlayerAura m_PlayerAura;
 
     public IReadOnlyList<EnemyChase> Enemies => m_Enemies;
 
@@ -39,10 +40,12 @@ public class EnemyManager : LazySingleton<EnemyManager>
         Vector3 cameraUp = m_Camera.up;
         float speedMultiplier = EnemySpawner.Instance != null ? EnemySpawner.Instance.SpeedMultiplier : 1f;
 
+        float barrierRadius = m_PlayerAura != null && m_PlayerAura.IsActive ? m_PlayerAura.BarrierRadius : 0f;
+
         // Backwards, a parry can pop an enemy, which removes it and adds its children
         for (int i = m_Enemies.Count - 1; i >= 0; i--)
         {
-            if (i < m_Enemies.Count) m_Enemies[i].Tick(player, cameraUp, speedMultiplier, 0f, m_Player, m_PlayerParry);
+            if (i < m_Enemies.Count) m_Enemies[i].Tick(player, cameraUp, speedMultiplier, barrierRadius, m_Player, m_PlayerParry);
         }
     }
 
@@ -54,5 +57,6 @@ public class EnemyManager : LazySingleton<EnemyManager>
         m_PlayerCollider = player.GetComponent<Collider>();
         m_Player = player.GetComponent<IDamageable>();
         m_PlayerParry = player.GetComponent<PlayerParry>();
+        m_PlayerAura = player.GetComponent<PlayerAura>();
     }
 }

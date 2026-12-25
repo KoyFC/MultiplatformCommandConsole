@@ -4,7 +4,7 @@ using UnityEngine;
 
 [RequireComponent(typeof(PlayerInputController), typeof(PlayerHealth))]
 [RequireComponent(typeof(PlayerLevel), typeof(PlayerBoost))]
-[RequireComponent(typeof(PlayerDoomMode), typeof(PlayerFists))]
+[RequireComponent(typeof(PlayerDoomMode), typeof(PlayerFists), typeof(PlayerAura))]
 public class PlayerParry : MonoBehaviour
 {
     private static readonly int PARRY_HASH = Animator.StringToHash("Parry");
@@ -29,6 +29,7 @@ public class PlayerParry : MonoBehaviour
     private PlayerBoost m_PlayerBoost;
     private PlayerDoomMode m_PlayerDoomMode;
     private PlayerFists m_PlayerFists;
+    private PlayerAura m_PlayerAura;
     private float m_WindowEndTime;
     private float m_NextParryTime;
     private Vector3 m_ParticlesPosition;
@@ -49,6 +50,7 @@ public class PlayerParry : MonoBehaviour
         m_PlayerBoost = GetComponent<PlayerBoost>();
         m_PlayerDoomMode = GetComponent<PlayerDoomMode>();
         m_PlayerFists = GetComponent<PlayerFists>();
+        m_PlayerAura = GetComponent<PlayerAura>();
         m_ParticlesPosition = m_Particles.transform.localPosition;
     }
 
@@ -90,7 +92,7 @@ public class PlayerParry : MonoBehaviour
 
     private void StartParry()
     {
-        if (Time.time < m_NextParryTime) return;
+        if (Time.time < m_NextParryTime || m_PlayerAura.IsActive) return;
         // The gun takes both hands
         if (m_PlayerDoomMode.IsActive && !m_PlayerFists.IsSelected) return;
 
