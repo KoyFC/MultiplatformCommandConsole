@@ -20,6 +20,7 @@ public class PlayerMovement : MonoBehaviour
     }
 
     public Vector3? FacingOverride { get; set; }
+    public float Slowdown { get; set; } = 1f; // For both moving and turning
 
     private void Awake()
     {
@@ -37,7 +38,7 @@ public class PlayerMovement : MonoBehaviour
         // Move relative to the view's Y rotation
         float viewYaw = m_PlayerDoomMode.IsActive ? transform.eulerAngles.y : Camera.main.transform.eulerAngles.y;
         Vector3 moveDirection = Quaternion.Euler(0f, viewYaw, 0f) * localDirection;
-        Vector3 velocity = moveDirection * (m_MoveSpeed * m_PlayerBoost.MoveSpeedMultiplier) + Vector3.down * m_Gravity;
+        Vector3 velocity = moveDirection * (m_MoveSpeed * m_PlayerBoost.MoveSpeedMultiplier * Slowdown) + Vector3.down * m_Gravity;
         m_CharacterController.Move(velocity * Time.deltaTime);
 
         // The doom camera turns with the player, so strafing would spin forever
@@ -47,7 +48,7 @@ public class PlayerMovement : MonoBehaviour
         if (facing.sqrMagnitude > 0f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(facing);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, m_TurnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, m_TurnSpeed * Slowdown * Time.deltaTime);
         }
     }
 }
