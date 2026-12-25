@@ -115,4 +115,9 @@ public sealed class KommandContext
     {
         m_Output?.Clear();
     }
+
+    public void CloseOutput()
+    {
+        m_Output?.Close();
+    }
 }

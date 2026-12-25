@@ -17,6 +17,7 @@ public class PlayerDoomMode : MonoBehaviour
     [SerializeField] private float m_StickSensitivity = 180f;
 
     private PlayerInputController m_PlayerInputController;
+    private PlayerAura m_PlayerAura;
     private Renderer[] m_Renderers;
 
     public bool IsActive { get; private set; }
@@ -25,6 +26,7 @@ public class PlayerDoomMode : MonoBehaviour
     private void Awake()
     {
         m_PlayerInputController = GetComponent<PlayerInputController>();
+        m_PlayerAura = GetComponent<PlayerAura>();
         m_Renderers = m_Model.GetComponentsInChildren<Renderer>(true);
         m_DoomCamera.gameObject.SetActive(false);
         if (m_Hud != null) m_Hud.SetActive(false);
@@ -37,12 +39,12 @@ public class PlayerDoomMode : MonoBehaviour
 
     private void OnEnable()
     {
-        GamePause.OnPausedChanged += UpdateCursor;
+        GamePause.OnPausedChanged += OnPausedChanged;
     }
 
     private void OnDisable()
     {
-        GamePause.OnPausedChanged -= UpdateCursor;
+        GamePause.OnPausedChanged -= OnPausedChanged;
         SetActive(false);
     }
 
@@ -62,6 +64,8 @@ public class PlayerDoomMode : MonoBehaviour
     public void SetActive(bool active)
     {
         if (IsActive == active) return;
+        // The aura is fully gone before anything changes here
+        if (active && m_PlayerAura != null) m_PlayerAura.SetActive(false, true);
         IsActive = active;
 
         if (m_DoomCamera != null) m_DoomCamera.gameObject.SetActive(active);
@@ -87,6 +91,12 @@ public class PlayerDoomMode : MonoBehaviour
 
         if (IsActive) mainCamera.cullingMask |= m_DoomOnlyLayers;
         else mainCamera.cullingMask &= ~m_DoomOnlyLayers;
+    }
+
+    private void OnPausedChanged()
+    {
+        // Otherwise it would free the cursor that the aura locked
+        if (IsActive) UpdateCursor();
     }
 
     // The doom command runs with the console open, so the cursor isn't locked until it closes

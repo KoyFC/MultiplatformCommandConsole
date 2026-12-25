@@ -154,6 +154,7 @@ MonoBehaviour:
   m_Type: {fileID: 11400000, guid: 9f256301fdb74436ea6e24a7310aaa0b, type: 2}
   m_Body: {fileID: 6517890221547167150}
   m_ReleaseRadius: 1.2
+  m_Cheek: {fileID: 8620100030783705793}
 --- !u!1 &1437819356649307834
 GameObject:
   m_ObjectHideFlags: 0
@@ -184,7 +185,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 8620100030783705793}
   m_Father: {fileID: 8281126144212233468}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4839894729644675756
@@ -244,3 +246,34 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3197552207519050996
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8620100030783705793}
+  m_Layer: 6
+  m_Name: Cheek
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8620100030783705793
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3197552207519050996}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.027439896, y: 0.39174092, z: 0.011689239, w: 0.919592}
+  m_LocalPosition: {x: 0.6061952, y: 0.07639475, z: 1.2831595}
+  m_LocalScale: {x: 0.5027324, y: 0.5027324, z: 0.5027324}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6927832250208024886}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

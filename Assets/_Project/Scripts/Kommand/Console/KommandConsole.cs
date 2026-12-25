@@ -189,6 +189,11 @@ public sealed class KommandConsole : MonoBehaviour, IKommandOutput
         RefreshOutput();
     }
 
+    public void Close()
+    {
+        SetOpen(false);
+    }
+
     private void AddLine(string line)
     {
         m_Lines.Enqueue(line);
