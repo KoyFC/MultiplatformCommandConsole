@@ -47458,22 +47458,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 390116372893258032, guid: 58f8a51f2d833f666bf9983ea62486a9, type: 3}
-      propertyPath: m_AdditionalShaderChannelsFlag
-      value: 25
-      objectReference: {fileID: 0}
-    - target: {fileID: 1635780026447112559, guid: 58f8a51f2d833f666bf9983ea62486a9, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 2971650680018440548, guid: 58f8a51f2d833f666bf9983ea62486a9, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 5872069916552066185, guid: 58f8a51f2d833f666bf9983ea62486a9, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
     - target: {fileID: 8015605841228734213, guid: 58f8a51f2d833f666bf9983ea62486a9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -47513,10 +47497,6 @@ PrefabInstance:
     - target: {fileID: 8015605841228734213, guid: 58f8a51f2d833f666bf9983ea62486a9, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8769237387311883420, guid: 58f8a51f2d833f666bf9983ea62486a9, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
