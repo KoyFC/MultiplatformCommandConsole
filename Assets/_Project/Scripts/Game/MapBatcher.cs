@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 // Combines the props into a few meshes. The ones that are close together go to different groups,
 // each with its own stencil number, or their outlines would not be drawn over each other.
-// Only for doom mode, the top down camera sees so few props that drawing them one by one is cheaper
+// Only for doom and aura mode, the top down camera sees so few props that drawing them one by one is cheaper
 public class MapBatcher : MonoBehaviour
 {
     private static readonly int STENCIL_REF = Shader.PropertyToID("_StencilRef");
@@ -17,12 +17,15 @@ public class MapBatcher : MonoBehaviour
     [SerializeField] private Material m_Material;
     [SerializeField] private PlayerDoomMode m_PlayerDoomMode;
 
+    private PlayerAura m_PlayerAura;
     private readonly List<MeshRenderer> m_Props = new List<MeshRenderer>();
     private readonly List<MeshRenderer> m_Batches = new List<MeshRenderer>();
     private readonly List<Object> m_Created = new List<Object>();
 
     private void Awake()
     {
+        m_PlayerAura = m_PlayerDoomMode.GetComponent<PlayerAura>();
+
         List<Vector3>[] positions = new List<Vector3>[GROUPS];
         Material[] materials = new Material[GROUPS];
         for (int i = 0; i < GROUPS; i++)
@@ -68,13 +71,15 @@ public class MapBatcher : MonoBehaviour
 
     private void OnEnable()
     {
-        m_PlayerDoomMode.OnActiveChanged += ShowBatches;
-        ShowBatches(m_PlayerDoomMode.IsActive);
+        m_PlayerDoomMode.OnActiveChanged += OnModeChanged;
+        m_PlayerAura.OnActiveChanged += OnModeChanged;
+        OnModeChanged(true);
     }
 
     private void OnDisable()
     {
-        m_PlayerDoomMode.OnActiveChanged -= ShowBatches;
+        m_PlayerDoomMode.OnActiveChanged -= OnModeChanged;
+        m_PlayerAura.OnActiveChanged -= OnModeChanged;
     }
 
     private void OnDestroy()
@@ -83,6 +88,11 @@ public class MapBatcher : MonoBehaviour
         {
             Destroy(created);
         }
+    }
+
+    private void OnModeChanged(bool active)
+    {
+        ShowBatches(m_PlayerDoomMode.IsActive || m_PlayerAura.IsActive);
     }
 
     private void ShowBatches(bool show)
